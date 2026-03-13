@@ -1,4 +1,7 @@
-import { AppNav } from "@/components/app/app-nav"
+"use client"
+
+import { MobileNav } from "@/components/app/mobile-nav"
+import { MobileHeader } from "@/components/app/mobile-header"
 
 export default function AppLayout({
   children,
@@ -6,11 +9,12 @@ export default function AppLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="min-h-screen bg-background">
-      <AppNav />
-      <main className="container mx-auto px-4 py-6 md:py-8">
+    <div className="flex min-h-screen flex-col bg-background">
+      <MobileHeader />
+      <main className="flex-1 overflow-auto pb-20">
         {children}
       </main>
+      <MobileNav />
     </div>
   )
 }

@@ -1,11 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
-import { Mic, MicOff, Wand2, Save } from "lucide-react"
+import { Slider } from "@/components/ui/slider"
+import { Mic, MicOff, Wand2, Save, ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const emotionChips = [
@@ -19,197 +20,195 @@ const emotionChips = [
   { label: "hopeful", category: "energetic" },
   { label: "grateful", category: "calm" },
   { label: "frustrated", category: "stressed" },
-  { label: "tired", category: "low" },
-  { label: "joyful", category: "energetic" },
 ]
 
 const categoryColors: Record<string, string> = {
-  low: "bg-[var(--mood-low)]/20 text-[var(--mood-low)] hover:bg-[var(--mood-low)]/30 border-[var(--mood-low)]/30",
-  stressed: "bg-[var(--mood-stressed)]/20 text-[var(--mood-stressed)] hover:bg-[var(--mood-stressed)]/30 border-[var(--mood-stressed)]/30",
-  calm: "bg-[var(--mood-calm)]/20 text-[var(--mood-calm)] hover:bg-[var(--mood-calm)]/30 border-[var(--mood-calm)]/30",
-  energetic: "bg-[var(--mood-energetic)]/20 text-[var(--mood-energetic)] hover:bg-[var(--mood-energetic)]/30 border-[var(--mood-energetic)]/30",
+  low: "bg-[var(--mood-low)]/20 text-[var(--mood-low)] border-[var(--mood-low)]/30",
+  stressed: "bg-[var(--mood-stressed)]/20 text-[var(--mood-stressed)] border-[var(--mood-stressed)]/30",
+  calm: "bg-[var(--mood-calm)]/20 text-[var(--mood-calm)] border-[var(--mood-calm)]/30",
+  energetic: "bg-[var(--mood-energetic)]/20 text-[var(--mood-energetic)] border-[var(--mood-energetic)]/30",
+}
+
+const moodLevels = [
+  { value: 0, label: "Terrible", emoji: "😢" },
+  { value: 25, label: "Low", emoji: "😔" },
+  { value: 50, label: "Okay", emoji: "😐" },
+  { value: 75, label: "Good", emoji: "😊" },
+  { value: 100, label: "Amazing", emoji: "😄" },
+]
+
+function getMoodFromValue(value: number) {
+  if (value <= 12) return moodLevels[0]
+  if (value <= 37) return moodLevels[1]
+  if (value <= 62) return moodLevels[2]
+  if (value <= 87) return moodLevels[3]
+  return moodLevels[4]
 }
 
 export default function JournalPage() {
   const [journalText, setJournalText] = useState("")
   const [selectedEmotions, setSelectedEmotions] = useState<string[]>([])
   const [isRecording, setIsRecording] = useState(false)
+  const [moodValue, setMoodValue] = useState(50)
+  const [step, setStep] = useState<"mood" | "write">("mood")
+
+  const currentMood = getMoodFromValue(moodValue)
 
   const toggleEmotion = (emotion: string) => {
-    setSelectedEmotions(prev => 
-      prev.includes(emotion) 
-        ? prev.filter(e => e !== emotion)
+    setSelectedEmotions((prev) =>
+      prev.includes(emotion)
+        ? prev.filter((e) => e !== emotion)
         : [...prev, emotion]
     )
   }
 
-  const handleRefine = () => {
-    // In production, this would call an NLP API to structure the text
-    console.log("Refining text...")
-  }
+  if (step === "mood") {
+    return (
+      <div className="flex min-h-[calc(100vh-8rem)] flex-col px-4 py-6">
+        {/* Title */}
+        <div className="mb-8 text-center">
+          <h2 className="text-xl font-semibold text-foreground">Track Your Feelings</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            How are you feeling right now?
+          </p>
+        </div>
 
-  const handleSave = () => {
-    // In production, this would save to the database
-    console.log("Saving journal entry...")
+        {/* Mood face display */}
+        <div className="flex flex-1 flex-col items-center justify-center gap-8">
+          {/* Animated mood face */}
+          <div className="relative">
+            <div className="flex h-40 w-40 items-center justify-center rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 shadow-lg">
+              <span className="text-8xl transition-all duration-300">
+                {currentMood.emoji}
+              </span>
+            </div>
+            {/* Glow effect */}
+            <div className="absolute inset-0 -z-10 rounded-full bg-primary/20 blur-2xl" />
+          </div>
+
+          {/* Mood label */}
+          <p className="text-2xl font-semibold text-foreground">{currentMood.label}</p>
+
+          {/* Vertical slider representation */}
+          <div className="w-full max-w-xs px-8">
+            <Slider
+              value={[moodValue]}
+              onValueChange={(v) => setMoodValue(v[0])}
+              max={100}
+              step={1}
+              className="w-full"
+            />
+            <div className="mt-3 flex justify-between text-xs text-muted-foreground">
+              <span>Terrible</span>
+              <span>Amazing</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Continue button */}
+        <div className="mt-8">
+          <Button
+            onClick={() => setStep("write")}
+            className="h-14 w-full rounded-full bg-primary text-lg font-semibold"
+          >
+            Continue
+            <ChevronRight className="ml-2 h-5 w-5" />
+          </Button>
+        </div>
+      </div>
+    )
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground md:text-3xl">Journal</h1>
-        <p className="mt-1 text-muted-foreground">Express your thoughts freely, without judgment</p>
-      </div>
+    <div className="flex min-h-[calc(100vh-8rem)] flex-col px-4 py-4">
+      {/* Selected mood indicator */}
+      <button
+        onClick={() => setStep("mood")}
+        className="mb-4 flex items-center gap-3 self-start rounded-full bg-primary/10 px-4 py-2"
+      >
+        <span className="text-2xl">{currentMood.emoji}</span>
+        <span className="text-sm font-medium text-primary">{currentMood.label}</span>
+      </button>
 
-      {/* Date indicator */}
-      <div className="text-sm text-muted-foreground">
-        {new Date().toLocaleDateString('en-US', { 
-          weekday: 'long', 
-          year: 'numeric', 
-          month: 'long', 
-          day: 'numeric' 
-        })}
-      </div>
-
-      {/* Main journal card */}
-      <Card className="border-border/50 shadow-sm">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-lg font-semibold text-foreground">
-            {"What's on your mind?"}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Emotion chips */}
-          <div className="space-y-2">
-            <p className="text-sm text-muted-foreground">
-              How are you feeling? Select any that resonate:
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {emotionChips.map((chip) => (
-                <Badge
-                  key={chip.label}
-                  variant="outline"
-                  className={cn(
-                    "cursor-pointer border px-3 py-1.5 text-sm font-medium transition-all",
-                    selectedEmotions.includes(chip.label)
-                      ? categoryColors[chip.category]
-                      : "bg-muted/50 text-muted-foreground hover:bg-muted"
-                  )}
-                  onClick={() => toggleEmotion(chip.label)}
-                >
-                  {chip.label}
-                </Badge>
-              ))}
-            </div>
-          </div>
-
-          {/* Journal text area */}
-          <div className="relative">
-            <Textarea
-              value={journalText}
-              onChange={(e) => setJournalText(e.target.value)}
-              placeholder="Start writing your thoughts here... Let your words flow naturally. This is your private space to reflect."
-              className="min-h-[300px] resize-none rounded-xl border-border/50 bg-gradient-to-br from-card to-primary/5 p-4 text-base leading-relaxed focus:border-primary/50 focus:ring-primary/20"
-            />
-            
-            {/* Character count */}
-            <div className="absolute bottom-3 right-3 text-xs text-muted-foreground">
-              {journalText.length} characters
-            </div>
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex gap-2">
-              {/* Voice recording button */}
-              <Button
-                variant="outline"
-                size="sm"
-                className={cn(
-                  "gap-2",
-                  isRecording && "border-destructive bg-destructive/10 text-destructive"
-                )}
-                onClick={() => setIsRecording(!isRecording)}
-              >
-                {isRecording ? (
-                  <>
-                    <MicOff className="h-4 w-4" />
-                    Stop Recording
-                  </>
-                ) : (
-                  <>
-                    <Mic className="h-4 w-4" />
-                    Voice Journal
-                  </>
-                )}
-              </Button>
-
-              {/* Refine button */}
-              <Button
-                variant="outline"
-                size="sm"
-                className="gap-2"
-                onClick={handleRefine}
-                disabled={journalText.length < 10}
-              >
-                <Wand2 className="h-4 w-4" />
-                Refine
-              </Button>
-            </div>
-
-            {/* Save button */}
-            <Button
-              size="sm"
-              className="gap-2 bg-primary hover:bg-primary/90"
-              onClick={handleSave}
-              disabled={journalText.length < 1}
+      {/* Emotion chips */}
+      <div className="mb-4">
+        <p className="mb-3 text-sm text-muted-foreground">
+          What emotions resonate with you?
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {emotionChips.map((chip) => (
+            <Badge
+              key={chip.label}
+              variant="outline"
+              className={cn(
+                "cursor-pointer border px-3 py-1.5 text-sm transition-all",
+                selectedEmotions.includes(chip.label)
+                  ? categoryColors[chip.category]
+                  : "bg-muted/50 text-muted-foreground"
+              )}
+              onClick={() => toggleEmotion(chip.label)}
             >
-              <Save className="h-4 w-4" />
-              Save Thoughts
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Past entries preview */}
-      <Card className="border-border/50 shadow-sm">
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold text-foreground">
-            Recent Reflections
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {[
-            { date: "March 13, 2026", preview: "Today was a mix of emotions. Started the day feeling productive but...", emotions: ["hopeful", "tired"] },
-            { date: "March 12, 2026", preview: "Had a great conversation with an old friend. It reminded me how important...", emotions: ["grateful", "content"] },
-            { date: "March 11, 2026", preview: "Feeling a bit overwhelmed with everything going on at work...", emotions: ["overwhelmed", "anxious"] },
-          ].map((entry, i) => (
-            <div 
-              key={i}
-              className="group cursor-pointer rounded-xl border border-border/50 bg-card p-4 transition-all hover:border-primary/30 hover:bg-primary/5"
-            >
-              <p className="mb-1 text-xs text-muted-foreground">{entry.date}</p>
-              <p className="line-clamp-2 text-sm text-foreground">{entry.preview}</p>
-              <div className="mt-2 flex gap-1.5">
-                {entry.emotions.map((emotion) => {
-                  const chip = emotionChips.find(c => c.label === emotion)
-                  return (
-                    <Badge 
-                      key={emotion}
-                      variant="outline" 
-                      className={cn(
-                        "text-xs",
-                        chip ? categoryColors[chip.category] : "bg-muted"
-                      )}
-                    >
-                      {emotion}
-                    </Badge>
-                  )
-                })}
-              </div>
-            </div>
+              {chip.label}
+            </Badge>
           ))}
+        </div>
+      </div>
+
+      {/* Journal text area */}
+      <Card className="flex-1 border-border/50">
+        <CardContent className="flex h-full flex-col p-4">
+          <Textarea
+            value={journalText}
+            onChange={(e) => setJournalText(e.target.value)}
+            placeholder="Start writing your thoughts here... Let your words flow naturally."
+            className="min-h-[200px] flex-1 resize-none border-0 bg-transparent p-0 text-base leading-relaxed focus-visible:ring-0"
+          />
+
+          {/* Character count */}
+          <p className="mt-2 text-right text-xs text-muted-foreground">
+            {journalText.length} characters
+          </p>
         </CardContent>
       </Card>
+
+      {/* Action buttons */}
+      <div className="mt-4 flex items-center gap-3">
+        {/* Voice button */}
+        <Button
+          variant="outline"
+          size="icon"
+          className={cn(
+            "h-12 w-12 rounded-full",
+            isRecording && "border-destructive bg-destructive/10 text-destructive"
+          )}
+          onClick={() => setIsRecording(!isRecording)}
+        >
+          {isRecording ? (
+            <MicOff className="h-5 w-5" />
+          ) : (
+            <Mic className="h-5 w-5" />
+          )}
+        </Button>
+
+        {/* Refine button */}
+        <Button
+          variant="outline"
+          size="icon"
+          className="h-12 w-12 rounded-full"
+          disabled={journalText.length < 10}
+        >
+          <Wand2 className="h-5 w-5" />
+        </Button>
+
+        {/* Save button */}
+        <Button
+          className="h-12 flex-1 rounded-full bg-primary text-base font-semibold"
+          disabled={journalText.length < 1}
+        >
+          <Save className="mr-2 h-5 w-5" />
+          Save Thoughts
+        </Button>
+      </div>
     </div>
   )
 }

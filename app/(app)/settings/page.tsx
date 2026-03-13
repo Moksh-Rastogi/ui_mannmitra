@@ -1,23 +1,25 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
-import { 
-  Shield, 
-  Lock, 
-  Database, 
-  Eye, 
-  Trash2, 
-  Download, 
-  Moon, 
-  Bell, 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import {
+  Shield,
+  Lock,
+  Database,
+  Eye,
+  Trash2,
+  Download,
+  Moon,
+  Bell,
   Activity,
   Smartphone,
-  AlertTriangle
+  ChevronRight,
+  LogOut,
+  User,
+  HelpCircle,
 } from "lucide-react"
 import {
   AlertDialog,
@@ -30,6 +32,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { cn } from "@/lib/utils"
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState({
@@ -42,247 +45,178 @@ export default function SettingsPage() {
   })
 
   const updateSetting = (key: keyof typeof settings, value: boolean) => {
-    setSettings(prev => ({ ...prev, [key]: value }))
+    setSettings((prev) => ({ ...prev, [key]: value }))
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground md:text-3xl">Settings</h1>
-        <p className="mt-1 text-muted-foreground">Manage your privacy and preferences</p>
+    <div className="flex flex-col gap-6 px-4 py-4">
+      {/* Profile section */}
+      <Card className="border-border/50">
+        <CardContent className="flex items-center gap-4 p-4">
+          <Avatar className="h-16 w-16 ring-2 ring-primary/20">
+            <AvatarImage src="" alt="User" />
+            <AvatarFallback className="bg-primary/10 text-xl text-primary">
+              J
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex-1">
+            <p className="font-semibold text-foreground">John Doe</p>
+            <p className="text-sm text-muted-foreground">john@example.com</p>
+          </div>
+          <Button variant="ghost" size="icon">
+            <ChevronRight className="h-5 w-5 text-muted-foreground" />
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* Privacy badges */}
+      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+        <div className="flex items-center gap-2 rounded-full bg-secondary/10 px-3 py-1.5">
+          <Lock className="h-3.5 w-3.5 text-secondary" />
+          <span className="whitespace-nowrap text-xs font-medium text-secondary">
+            Encrypted
+          </span>
+        </div>
+        <div className="flex items-center gap-2 rounded-full bg-secondary/10 px-3 py-1.5">
+          <Database className="h-3.5 w-3.5 text-secondary" />
+          <span className="whitespace-nowrap text-xs font-medium text-secondary">
+            Local-First
+          </span>
+        </div>
+        <div className="flex items-center gap-2 rounded-full bg-secondary/10 px-3 py-1.5">
+          <Eye className="h-3.5 w-3.5 text-secondary" />
+          <span className="whitespace-nowrap text-xs font-medium text-secondary">
+            No Sharing
+          </span>
+        </div>
       </div>
 
-      {/* Privacy Badges */}
-      <Card className="border-border/50 bg-gradient-to-br from-card to-secondary/5 shadow-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Shield className="h-5 w-5 text-secondary" />
-            Privacy First
-          </CardTitle>
-          <CardDescription>
-            Your data is protected by design
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-3">
-            <Badge variant="outline" className="gap-1.5 border-secondary/30 bg-secondary/10 px-3 py-1.5 text-secondary">
-              <Lock className="h-3.5 w-3.5" />
-              End-to-End Encrypted
-            </Badge>
-            <Badge variant="outline" className="gap-1.5 border-secondary/30 bg-secondary/10 px-3 py-1.5 text-secondary">
-              <Database className="h-3.5 w-3.5" />
-              Local-First Storage
-            </Badge>
-            <Badge variant="outline" className="gap-1.5 border-secondary/30 bg-secondary/10 px-3 py-1.5 text-secondary">
-              <Eye className="h-3.5 w-3.5" />
-              No Third-Party Sharing
-            </Badge>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Behavioral Tracking Settings */}
-      <Card className="border-border/50 shadow-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Activity className="h-5 w-5 text-primary" />
-            Behavioral Tracking
-          </CardTitle>
-          <CardDescription>
-            Control what behavioral data is used for mood insights
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between rounded-xl border border-border/50 bg-card p-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                <Activity className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="font-medium text-foreground">Enable Behavioral Insights</p>
-                <p className="text-sm text-muted-foreground">Allow mood predictions based on your habits</p>
-              </div>
-            </div>
-            <Switch
+      {/* Tracking settings */}
+      <div className="space-y-3">
+        <p className="text-sm font-medium text-muted-foreground">Tracking</p>
+        <Card className="border-border/50">
+          <CardContent className="divide-y divide-border/50 p-0">
+            <SettingRow
+              icon={<Activity className="h-5 w-5" />}
+              iconBg="bg-primary/10"
+              iconColor="text-primary"
+              title="Behavioral Insights"
+              subtitle="Mood predictions from habits"
               checked={settings.behavioralTracking}
-              onCheckedChange={(checked) => updateSetting('behavioralTracking', checked)}
+              onCheckedChange={(checked) =>
+                updateSetting("behavioralTracking", checked)
+              }
             />
-          </div>
-
-          {settings.behavioralTracking && (
-            <div className="space-y-3 pl-4">
-              <div className="flex items-center justify-between rounded-lg border border-border/50 p-3">
-                <div className="flex items-center gap-2">
-                  <Moon className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm text-foreground">Sleep Data</span>
-                </div>
-                <Switch
-                  checked={settings.sleepTracking}
-                  onCheckedChange={(checked) => updateSetting('sleepTracking', checked)}
-                />
-              </div>
-
-              <div className="flex items-center justify-between rounded-lg border border-border/50 p-3">
-                <div className="flex items-center gap-2">
-                  <Smartphone className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm text-foreground">Screen Time</span>
-                </div>
-                <Switch
-                  checked={settings.screenTimeTracking}
-                  onCheckedChange={(checked) => updateSetting('screenTimeTracking', checked)}
-                />
-              </div>
-
-              <div className="flex items-center justify-between rounded-lg border border-border/50 p-3">
-                <div className="flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm text-foreground">Step Count</span>
-                </div>
-                <Switch
-                  checked={settings.stepTracking}
-                  onCheckedChange={(checked) => updateSetting('stepTracking', checked)}
-                />
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            <SettingRow
+              icon={<Moon className="h-5 w-5" />}
+              iconBg="bg-secondary/10"
+              iconColor="text-secondary"
+              title="Sleep Data"
+              subtitle="Track sleep patterns"
+              checked={settings.sleepTracking}
+              onCheckedChange={(checked) =>
+                updateSetting("sleepTracking", checked)
+              }
+              indent
+            />
+            <SettingRow
+              icon={<Smartphone className="h-5 w-5" />}
+              iconBg="bg-accent/20"
+              iconColor="text-accent"
+              title="Screen Time"
+              subtitle="Monitor device usage"
+              checked={settings.screenTimeTracking}
+              onCheckedChange={(checked) =>
+                updateSetting("screenTimeTracking", checked)
+              }
+              indent
+            />
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Preferences */}
-      <Card className="border-border/50 shadow-sm">
-        <CardHeader>
-          <CardTitle className="text-lg">Preferences</CardTitle>
-          <CardDescription>
-            Customize your experience
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between rounded-xl border border-border/50 bg-card p-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
-                <Bell className="h-5 w-5 text-muted-foreground" />
-              </div>
-              <div>
-                <p className="font-medium text-foreground">Gentle Reminders</p>
-                <p className="text-sm text-muted-foreground">Soft nudges to journal (never intrusive)</p>
-              </div>
-            </div>
-            <Switch
+      <div className="space-y-3">
+        <p className="text-sm font-medium text-muted-foreground">Preferences</p>
+        <Card className="border-border/50">
+          <CardContent className="divide-y divide-border/50 p-0">
+            <SettingRow
+              icon={<Bell className="h-5 w-5" />}
+              iconBg="bg-muted"
+              iconColor="text-muted-foreground"
+              title="Gentle Reminders"
+              subtitle="Soft nudges to journal"
               checked={settings.notifications}
-              onCheckedChange={(checked) => updateSetting('notifications', checked)}
+              onCheckedChange={(checked) =>
+                updateSetting("notifications", checked)
+              }
             />
-          </div>
-
-          <div className="flex items-center justify-between rounded-xl border border-border/50 bg-card p-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
-                <Moon className="h-5 w-5 text-muted-foreground" />
-              </div>
-              <div>
-                <p className="font-medium text-foreground">Dark Mode</p>
-                <p className="text-sm text-muted-foreground">A softer appearance for nighttime use</p>
-              </div>
-            </div>
-            <Switch
+            <SettingRow
+              icon={<Moon className="h-5 w-5" />}
+              iconBg="bg-muted"
+              iconColor="text-muted-foreground"
+              title="Dark Mode"
+              subtitle="Softer appearance"
               checked={settings.darkMode}
-              onCheckedChange={(checked) => updateSetting('darkMode', checked)}
+              onCheckedChange={(checked) => updateSetting("darkMode", checked)}
             />
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
 
-      {/* Data Management */}
-      <Card className="border-border/50 shadow-sm">
-        <CardHeader>
-          <CardTitle className="text-lg">Your Data</CardTitle>
-          <CardDescription>
-            Full control over your reflections
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button variant="outline" className="flex-1 gap-2">
-              <Download className="h-4 w-4" />
-              Export All Data
-            </Button>
-          </div>
+      {/* Data & Account */}
+      <div className="space-y-3">
+        <p className="text-sm font-medium text-muted-foreground">Data & Account</p>
+        <Card className="border-border/50">
+          <CardContent className="divide-y divide-border/50 p-0">
+            <LinkRow
+              icon={<Download className="h-5 w-5" />}
+              iconBg="bg-muted"
+              iconColor="text-muted-foreground"
+              title="Export All Data"
+            />
+            <LinkRow
+              icon={<Shield className="h-5 w-5" />}
+              iconBg="bg-muted"
+              iconColor="text-muted-foreground"
+              title="Privacy Policy"
+            />
+            <LinkRow
+              icon={<HelpCircle className="h-5 w-5" />}
+              iconBg="bg-muted"
+              iconColor="text-muted-foreground"
+              title="Help & Support"
+            />
+          </CardContent>
+        </Card>
+      </div>
 
-          <Separator />
-
-          <div className="space-y-3">
-            <h4 className="font-medium text-foreground">Delete Data</h4>
-            
+      {/* Danger zone */}
+      <div className="space-y-3">
+        <p className="text-sm font-medium text-destructive">Danger Zone</p>
+        <Card className="border-destructive/20">
+          <CardContent className="divide-y divide-border/50 p-0">
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="outline" className="w-full justify-start gap-2 text-destructive hover:bg-destructive/10 hover:text-destructive">
-                  <Trash2 className="h-4 w-4" />
-                  Delete All Journal Entries
-                </Button>
+                <button className="flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-destructive/5">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/10">
+                    <Trash2 className="h-5 w-5 text-destructive" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-medium text-destructive">Delete All Data</p>
+                    <p className="text-sm text-muted-foreground">
+                      Remove all entries and data
+                    </p>
+                  </div>
+                  <ChevronRight className="h-5 w-5 text-destructive/50" />
+                </button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle className="flex items-center gap-2">
-                    <AlertTriangle className="h-5 w-5 text-destructive" />
-                    Delete All Journal Entries?
-                  </AlertDialogTitle>
+                  <AlertDialogTitle>Delete All Data?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This action cannot be undone. All your journal entries and associated 
-                    mood data will be permanently deleted.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction className="bg-destructive hover:bg-destructive/90">
-                    Delete All Entries
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="outline" className="w-full justify-start gap-2 text-destructive hover:bg-destructive/10 hover:text-destructive">
-                  <Trash2 className="h-4 w-4" />
-                  Delete All Behavioral Data
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle className="flex items-center gap-2">
-                    <AlertTriangle className="h-5 w-5 text-destructive" />
-                    Delete Behavioral Data?
-                  </AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This will remove all sleep, screen time, and activity data. 
-                    Your mood predictions will reset.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction className="bg-destructive hover:bg-destructive/90">
-                    Delete Behavioral Data
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="outline" className="w-full justify-start gap-2 border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive">
-                  <Trash2 className="h-4 w-4" />
-                  Delete Account & All Data
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle className="flex items-center gap-2">
-                    <AlertTriangle className="h-5 w-5 text-destructive" />
-                    Delete Your Account?
-                  </AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This will permanently delete your account and all associated data 
-                    including journal entries, behavioral data, and insights. This action 
-                    cannot be undone.
+                    This will permanently delete all your journal entries,
+                    behavioral data, and insights. This action cannot be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -293,19 +227,93 @@ export default function SettingsPage() {
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Privacy policy link */}
-      <div className="text-center text-sm text-muted-foreground">
-        <p>
-          By using The Silent Spiral, you agree to our{' '}
-          <a href="#" className="text-primary underline-offset-4 hover:underline">Privacy Policy</a>
-          {' '}and{' '}
-          <a href="#" className="text-primary underline-offset-4 hover:underline">Terms of Service</a>
-        </p>
+          </CardContent>
+        </Card>
       </div>
+
+      {/* Logout button */}
+      <Button
+        variant="outline"
+        className="h-12 w-full gap-2 rounded-full border-border/50"
+      >
+        <LogOut className="h-5 w-5" />
+        Sign Out
+      </Button>
+
+      {/* Version */}
+      <p className="text-center text-xs text-muted-foreground">
+        The Silent Spiral v1.0.0
+      </p>
     </div>
+  )
+}
+
+function SettingRow({
+  icon,
+  iconBg,
+  iconColor,
+  title,
+  subtitle,
+  checked,
+  onCheckedChange,
+  indent,
+}: {
+  icon: React.ReactNode
+  iconBg: string
+  iconColor: string
+  title: string
+  subtitle: string
+  checked: boolean
+  onCheckedChange: (checked: boolean) => void
+  indent?: boolean
+}) {
+  return (
+    <div
+      className={cn(
+        "flex items-center gap-4 p-4",
+        indent && "ml-4 border-l-2 border-border/50 pl-4"
+      )}
+    >
+      <div
+        className={cn(
+          "flex h-10 w-10 items-center justify-center rounded-full",
+          iconBg
+        )}
+      >
+        <span className={iconColor}>{icon}</span>
+      </div>
+      <div className="flex-1">
+        <p className="font-medium text-foreground">{title}</p>
+        <p className="text-sm text-muted-foreground">{subtitle}</p>
+      </div>
+      <Switch checked={checked} onCheckedChange={onCheckedChange} />
+    </div>
+  )
+}
+
+function LinkRow({
+  icon,
+  iconBg,
+  iconColor,
+  title,
+}: {
+  icon: React.ReactNode
+  iconBg: string
+  iconColor: string
+  title: string
+}) {
+  return (
+    <button className="flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-muted/50">
+      <div
+        className={cn(
+          "flex h-10 w-10 items-center justify-center rounded-full",
+          iconBg
+        )}
+      >
+        <span className={iconColor}>{icon}</span>
+      </div>
+      <p className="flex-1 font-medium text-foreground">{title}</p>
+      <ChevronRight className="h-5 w-5 text-muted-foreground" />
+    </button>
   )
 }
