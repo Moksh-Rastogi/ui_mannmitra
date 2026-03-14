@@ -116,43 +116,49 @@ export default function SettingsPage() {
               onCheckedChange={(checked) =>
                 updateSetting("behavioralTracking", checked)
               }
+              hasChevron
+              isExpanded={settings.behavioralTracking}
             />
-            <SettingRow
-              icon={<Moon className="h-5 w-5" />}
-              iconBg="bg-secondary/10"
-              iconColor="text-secondary"
-              title="Sleep Data"
-              subtitle="Track sleep patterns"
-              checked={settings.sleepTracking}
-              onCheckedChange={(checked) =>
-                updateSetting("sleepTracking", checked)
-              }
-              indent
-            />
-            <SettingRow
-              icon={<Smartphone className="h-5 w-5" />}
-              iconBg="bg-accent/20"
-              iconColor="text-accent"
-              title="Screen Time"
-              subtitle="Monitor device usage"
-              checked={settings.screenTimeTracking}
-              onCheckedChange={(checked) =>
-                updateSetting("screenTimeTracking", checked)
-              }
-              indent
-            />
-            <SettingRow
-              icon={<Footprints className="h-5 w-5" />}
-              iconBg="bg-green-500/10"
-              iconColor="text-green-500"
-              title="Step Count"
-              subtitle="Track daily steps"
-              checked={settings.stepTracking}
-              onCheckedChange={(checked) =>
-                updateSetting("stepTracking", checked)
-              }
-              indent
-            />
+            {settings.behavioralTracking && (
+              <>
+                <SettingRow
+                  icon={<Moon className="h-5 w-5" />}
+                  iconBg="bg-secondary/10"
+                  iconColor="text-secondary"
+                  title="Sleep Data"
+                  subtitle="Track sleep patterns"
+                  checked={settings.sleepTracking}
+                  onCheckedChange={(checked) =>
+                    updateSetting("sleepTracking", checked)
+                  }
+                  indent
+                />
+                <SettingRow
+                  icon={<Smartphone className="h-5 w-5" />}
+                  iconBg="bg-accent/20"
+                  iconColor="text-accent"
+                  title="Screen Time"
+                  subtitle="Monitor device usage"
+                  checked={settings.screenTimeTracking}
+                  onCheckedChange={(checked) =>
+                    updateSetting("screenTimeTracking", checked)
+                  }
+                  indent
+                />
+                <SettingRow
+                  icon={<Footprints className="h-5 w-5" />}
+                  iconBg="bg-green-500/10"
+                  iconColor="text-green-500"
+                  title="Step Count"
+                  subtitle="Track daily steps"
+                  checked={settings.stepTracking}
+                  onCheckedChange={(checked) =>
+                    updateSetting("stepTracking", checked)
+                  }
+                  indent
+                />
+              </>
+            )}
           </CardContent>
         </Card>
       </div>
