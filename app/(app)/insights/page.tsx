@@ -15,7 +15,8 @@ import {
   Cell,
 } from "recharts"
 import { cn } from "@/lib/utils"
-import { TrendingUp, Moon, Footprints, Brain, Smartphone } from "lucide-react"
+import { TrendingUp, Moon, Footprints, Brain, Smartphone, ChevronLeft, ChevronRight, Calendar } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 const topTagsData = [
   { tag: "health", count: 18 },
@@ -90,11 +91,29 @@ const moodHeatmapData = [
   "happy", "calm",
 ]
 
+// Weekly reports data - historical weeks
+const weeklyReportsData = [
+  { weekIndex: 0, label: "This Week", dateRange: "Mar 8-14", avgMood: 6.8, entries: 5, bestDay: "Sat", summary: "Your overall mood has been stable and positive this week. You showed the most energy on Saturday." },
+  { weekIndex: 1, label: "Last Week", dateRange: "Mar 1-7", avgMood: 5.9, entries: 4, bestDay: "Sun", summary: "You experienced some stress mid-week but recovered well by the weekend." },
+  { weekIndex: 2, label: "Week 3", dateRange: "Feb 22-28", avgMood: 7.2, entries: 6, bestDay: "Fri", summary: "A great week overall! You maintained consistent positive energy throughout." },
+  { weekIndex: 3, label: "Week 4", dateRange: "Feb 15-21", avgMood: 5.5, entries: 3, bestDay: "Mon", summary: "A challenging week with some low moments, but you started strong on Monday." },
+  { weekIndex: 4, label: "Week 5", dateRange: "Feb 8-14", avgMood: 6.4, entries: 5, bestDay: "Thu", summary: "Mid-week brought a boost in energy, with Thursday being your highlight." },
+  { weekIndex: 5, label: "Week 6", dateRange: "Feb 1-7", avgMood: 6.1, entries: 4, bestDay: "Sat", summary: "Steady week with weekend relaxation helping your mood significantly." },
+  { weekIndex: 6, label: "Week 7", dateRange: "Jan 25-31", avgMood: 5.8, entries: 5, bestDay: "Wed", summary: "Mid-week peak with some fluctuations towards the end." },
+  { weekIndex: 7, label: "Week 8", dateRange: "Jan 18-24", avgMood: 7.0, entries: 6, bestDay: "Fri", summary: "An excellent week! Friday was particularly memorable for you." },
+]
+
 const tabs = ["Overview", "Patterns", "Reports"]
 
 export default function InsightsPage() {
   const [activeTab, setActiveTab] = useState("Overview")
+  const [selectedWeekIndex, setSelectedWeekIndex] = useState(0)
   const todayMood = "Good"
+
+  const canGoNext = selectedWeekIndex > 0
+  const canGoPrev = selectedWeekIndex < weeklyReportsData.length - 1
+  const selectedWeek = weeklyReportsData[selectedWeekIndex]
+  const comparisonWeek = weeklyReportsData[selectedWeekIndex + 1]
 
   return (
     <div className="flex flex-col gap-6 px-4 py-4">
@@ -346,61 +365,92 @@ export default function InsightsPage() {
 
       {activeTab === "Reports" && (
         <>
-          {/* Weekly report cards */}
+          {/* Week Navigation */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-4 w-4 text-primary" />
+              <p className="font-semibold text-foreground">Weekly Reports</p>
+            </div>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => setSelectedWeekIndex((prev) => prev + 1)}
+                disabled={!canGoPrev}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <span className="min-w-[80px] text-center text-sm text-muted-foreground">
+                {selectedWeek?.dateRange}
+              </span>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => setSelectedWeekIndex((prev) => prev - 1)}
+                disabled={!canGoNext}
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+
+          {/* Selected Week Card */}
           <Card className="border-border/50 bg-gradient-to-br from-primary/5 to-transparent">
             <CardContent className="p-4">
               <div className="mb-3 flex items-center justify-between">
-                <p className="font-semibold text-foreground">This Week</p>
-                <span className="text-xs text-muted-foreground">Mar 8-14</span>
+                <p className="font-semibold text-foreground">{selectedWeek?.label}</p>
+                <span className="text-xs text-muted-foreground">{selectedWeek?.dateRange}</span>
               </div>
               <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
-                Your overall mood has been{" "}
-                <span className="font-medium text-primary">stable and positive</span> this
-                week. You showed the most energy on Saturday.
+                {selectedWeek?.summary}
               </p>
               <div className="flex gap-3">
                 <div className="flex-1 rounded-lg bg-card p-3 text-center">
-                  <p className="text-lg font-bold text-foreground">6.8</p>
+                  <p className="text-lg font-bold text-foreground">{selectedWeek?.avgMood}</p>
                   <p className="text-xs text-muted-foreground">Avg Mood</p>
                 </div>
                 <div className="flex-1 rounded-lg bg-card p-3 text-center">
-                  <p className="text-lg font-bold text-foreground">5</p>
+                  <p className="text-lg font-bold text-foreground">{selectedWeek?.entries}</p>
                   <p className="text-xs text-muted-foreground">Entries</p>
                 </div>
                 <div className="flex-1 rounded-lg bg-card p-3 text-center">
-                  <p className="text-lg font-bold text-foreground">Sat</p>
+                  <p className="text-lg font-bold text-foreground">{selectedWeek?.bestDay}</p>
                   <p className="text-xs text-muted-foreground">Best Day</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-border/50">
-            <CardContent className="p-4">
-              <div className="mb-3 flex items-center justify-between">
-                <p className="font-semibold text-foreground">Last Week</p>
-                <span className="text-xs text-muted-foreground">Mar 1-7</span>
-              </div>
-              <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
-                You experienced some <span className="font-medium text-[var(--mood-stressed)]">stress</span>{" "}
-                mid-week but recovered well by the weekend.
-              </p>
-              <div className="flex gap-3">
-                <div className="flex-1 rounded-lg bg-muted p-3 text-center">
-                  <p className="text-lg font-bold text-foreground">5.9</p>
-                  <p className="text-xs text-muted-foreground">Avg Mood</p>
+          {/* Comparison Week Card */}
+          {comparisonWeek && (
+            <Card className="border-border/50">
+              <CardContent className="p-4">
+                <div className="mb-3 flex items-center justify-between">
+                  <p className="font-semibold text-foreground">{comparisonWeek.label}</p>
+                  <span className="text-xs text-muted-foreground">{comparisonWeek.dateRange}</span>
                 </div>
-                <div className="flex-1 rounded-lg bg-muted p-3 text-center">
-                  <p className="text-lg font-bold text-foreground">4</p>
-                  <p className="text-xs text-muted-foreground">Entries</p>
+                <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
+                  {comparisonWeek.summary}
+                </p>
+                <div className="flex gap-3">
+                  <div className="flex-1 rounded-lg bg-muted p-3 text-center">
+                    <p className="text-lg font-bold text-foreground">{comparisonWeek.avgMood}</p>
+                    <p className="text-xs text-muted-foreground">Avg Mood</p>
+                  </div>
+                  <div className="flex-1 rounded-lg bg-muted p-3 text-center">
+                    <p className="text-lg font-bold text-foreground">{comparisonWeek.entries}</p>
+                    <p className="text-xs text-muted-foreground">Entries</p>
+                  </div>
+                  <div className="flex-1 rounded-lg bg-muted p-3 text-center">
+                    <p className="text-lg font-bold text-foreground">{comparisonWeek.bestDay}</p>
+                    <p className="text-xs text-muted-foreground">Best Day</p>
+                  </div>
                 </div>
-                <div className="flex-1 rounded-lg bg-muted p-3 text-center">
-                  <p className="text-lg font-bold text-foreground">Sun</p>
-                  <p className="text-xs text-muted-foreground">Best Day</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Insight cards */}
           <div className="space-y-3">
