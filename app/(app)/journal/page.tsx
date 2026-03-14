@@ -291,6 +291,31 @@ export default function JournalPage() {
         </CardContent>
       </Card>
 
+      {/* Voice Recording Visualizer */}
+      {isRecording && (
+        <Card className="mb-4 border-destructive/30 bg-destructive/5 animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <CardContent className="flex items-center gap-4 p-4">
+            <div className="relative flex h-10 w-10 items-center justify-center">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive/40" />
+              <span className="relative inline-flex h-6 w-6 rounded-full bg-destructive" />
+            </div>
+            <div className="flex flex-1 items-center justify-center gap-1">
+              {[...Array(12)].map((_, i) => (
+                <span
+                  key={i}
+                  className="w-1 rounded-full bg-destructive"
+                  style={{
+                    height: `${Math.random() * 24 + 8}px`,
+                    animation: `voice-wave 0.5s ease-in-out ${i * 0.05}s infinite alternate`,
+                  }}
+                />
+              ))}
+            </div>
+            <p className="text-sm font-medium text-destructive">Listening...</p>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Action buttons */}
       <div className="mt-4 flex items-center gap-3">
         {/* Voice button */}
@@ -298,8 +323,8 @@ export default function JournalPage() {
           variant="outline"
           size="icon"
           className={cn(
-            "h-12 w-12 rounded-full",
-            isRecording && "border-destructive bg-destructive/10 text-destructive"
+            "h-12 w-12 rounded-full transition-all duration-200",
+            isRecording && "border-destructive bg-destructive/10 text-destructive animate-pulse"
           )}
           onClick={() => setIsRecording(!isRecording)}
         >
