@@ -293,27 +293,20 @@ export default function JournalPage() {
 
       {/* Voice Recording Visualizer */}
       {isRecording && (
-        <Card className="mb-4 border-destructive/30 bg-destructive/5 animate-in fade-in slide-in-from-bottom-2 duration-300">
-          <CardContent className="flex items-center gap-4 p-4">
-            <div className="relative flex h-10 w-10 items-center justify-center">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive/40" />
-              <span className="relative inline-flex h-6 w-6 rounded-full bg-destructive" />
-            </div>
-            <div className="flex flex-1 items-center justify-center gap-1">
-              {[...Array(12)].map((_, i) => (
-                <span
-                  key={i}
-                  className="w-1 rounded-full bg-destructive"
-                  style={{
-                    height: `${Math.random() * 24 + 8}px`,
-                    animation: `voice-wave 0.5s ease-in-out ${i * 0.05}s infinite alternate`,
-                  }}
-                />
-              ))}
-            </div>
-            <p className="text-sm font-medium text-destructive">Listening...</p>
-          </CardContent>
-        </Card>
+        <div className="mt-6 mb-2 animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <div className="flex h-14 items-center justify-center gap-[3px] rounded-lg border border-destructive/30 bg-destructive/5 px-4">
+            {[...Array(24)].map((_, i) => (
+              <span
+                key={i}
+                className="w-1 rounded-full bg-destructive/80"
+                style={{
+                  height: `${Math.random() * 28 + 8}px`,
+                  animation: `voice-wave 0.4s ease-in-out ${i * 0.03}s infinite alternate`,
+                }}
+              />
+            ))}
+          </div>
+        </div>
       )}
 
       {/* Action buttons */}
