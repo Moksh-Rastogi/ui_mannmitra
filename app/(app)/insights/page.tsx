@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
-import { Progress } from "@/components/ui/progress"
 import {
   LineChart,
   Line,
@@ -18,14 +17,13 @@ import {
 import { cn } from "@/lib/utils"
 import { TrendingUp, TrendingDown, Moon, Footprints, Brain } from "lucide-react"
 
-const weeklyMoodData = [
-  { day: "Mon", mood: 6 },
-  { day: "Tue", mood: 5 },
-  { day: "Wed", mood: 7 },
-  { day: "Thu", mood: 6 },
-  { day: "Fri", mood: 8 },
-  { day: "Sat", mood: 9 },
-  { day: "Sun", mood: 7 },
+const topTagsData = [
+  { tag: "work", count: 24 },
+  { tag: "health", count: 18 },
+  { tag: "family", count: 15 },
+  { tag: "selfcare", count: 12 },
+  { tag: "goals", count: 9 },
+  { tag: "finance", count: 7 },
 ]
 
 const moodDistribution = [
@@ -33,12 +31,6 @@ const moodDistribution = [
   { name: "Energetic", value: 25, color: "var(--mood-energetic)" },
   { name: "Low", value: 20, color: "var(--mood-low)" },
   { name: "Stressed", value: 15, color: "var(--mood-stressed)" },
-]
-
-const beatSummary = [
-  { label: "High Mental Activity", value: 78, color: "bg-primary" },
-  { label: "Physical Wellness", value: 65, color: "bg-secondary" },
-  { label: "Emotional Balance", value: 82, color: "bg-accent" },
 ]
 
 const tabs = ["Overview", "Patterns", "Reports"]
@@ -103,42 +95,28 @@ export default function InsightsPage() {
             </CardContent>
           </Card>
 
-          {/* Beat Summary */}
+          {/* Top Tags Chart */}
           <Card className="border-border/50">
             <CardContent className="p-4">
-              <p className="mb-4 font-semibold text-foreground">Beat Summary</p>
-              <div className="space-y-4">
-                {beatSummary.map((item) => (
-                  <div key={item.label} className="space-y-2">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">{item.label}</span>
-                      <span className="font-medium text-foreground">{item.value}%</span>
-                    </div>
-                    <Progress value={item.value} className={cn("h-2", item.color)} />
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Weekly mini chart */}
-          <Card className="border-border/50">
-            <CardContent className="p-4">
-              <p className="mb-4 font-semibold text-foreground">This Week</p>
-              <div className="h-32">
+              <p className="mb-4 font-semibold text-foreground">Most Used Tags</p>
+              <div className="h-48">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={weeklyMoodData}>
-                    <XAxis
-                      dataKey="day"
+                  <BarChart data={topTagsData} layout="vertical">
+                    <XAxis type="number" hide />
+                    <YAxis
+                      type="category"
+                      dataKey="tag"
                       axisLine={false}
                       tickLine={false}
                       tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+                      tickFormatter={(value) => `#${value}`}
+                      width={70}
                     />
-                    <YAxis hide domain={[0, 10]} />
                     <Bar
-                      dataKey="mood"
+                      dataKey="count"
                       fill="var(--primary)"
-                      radius={[4, 4, 0, 0]}
+                      radius={[0, 4, 4, 0]}
+                      barSize={20}
                     />
                   </BarChart>
                 </ResponsiveContainer>
