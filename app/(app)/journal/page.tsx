@@ -107,11 +107,6 @@ export default function JournalPage() {
 
   const allHashtags = [...predefinedHashtags, ...customHashtags]
 
-  // Show breathing exercise overlay
-  if (showBreathingExercise) {
-    return <BreathingExercise onDone={() => setShowBreathingExercise(false)} />
-  }
-
   if (step === "mood") {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] flex-col px-4 py-6">
@@ -366,6 +361,11 @@ export default function JournalPage() {
           Save Thoughts
         </Button>
       </div>
+
+      {/* Breathing exercise overlay */}
+      {showBreathingExercise && (
+        <BreathingExercise onDone={() => setShowBreathingExercise(false)} />
+      )}
     </div>
   )
 }

@@ -44,73 +44,63 @@ export function BreathingExercise({ onDone }: BreathingExerciseProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background">
-      {/* Close button */}
-      <button
-        onClick={handleDone}
-        className="absolute right-4 top-4 rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        aria-label="Close breathing exercise"
-      >
-        <X className="h-6 w-6" />
-      </button>
-
-      {/* Title */}
-      <div className="mb-8 text-center">
-        <h2 className="text-2xl font-semibold text-foreground">Take a moment to breathe</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Follow the circle and calm your mind
-        </p>
-      </div>
-
-      {/* Breathing circle animation */}
-      <div className="relative flex items-center justify-center">
-        {/* Outer glow */}
-        <div
-          className={`absolute rounded-full bg-primary/20 blur-2xl transition-all duration-[4000ms] ease-in-out ${
-            phase === "breathe-in" ? "h-64 w-64" : "h-40 w-40"
-          }`}
-        />
-
-        {/* Main breathing circle */}
-        <div
-          className={`relative flex items-center justify-center rounded-full bg-gradient-to-br from-primary/40 to-secondary/40 shadow-lg transition-all duration-[4000ms] ease-in-out ${
-            phase === "breathe-in" ? "h-56 w-56" : "h-32 w-32"
-          }`}
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+      {/* Modal container */}
+      <div className="relative flex flex-col items-center rounded-3xl bg-card p-8 shadow-2xl border border-border/50">
+        {/* Close button */}
+        <button
+          onClick={handleDone}
+          className="absolute right-3 top-3 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          aria-label="Close breathing exercise"
         >
-          {/* Inner circle */}
+          <X className="h-5 w-5" />
+        </button>
+
+        {/* Breathing circle animation */}
+        <div className="relative flex items-center justify-center h-48 w-48">
+          {/* Outer glow */}
           <div
-            className={`flex items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary transition-all duration-[4000ms] ease-in-out ${
+            className={`absolute rounded-full bg-primary/20 blur-xl transition-all duration-[4000ms] ease-in-out ${
               phase === "breathe-in" ? "h-44 w-44" : "h-24 w-24"
             }`}
+          />
+
+          {/* Main breathing circle */}
+          <div
+            className={`relative flex items-center justify-center rounded-full bg-gradient-to-br from-primary/40 to-secondary/40 shadow-lg transition-all duration-[4000ms] ease-in-out ${
+              phase === "breathe-in" ? "h-40 w-40" : "h-20 w-20"
+            }`}
           >
-            {/* Phase text */}
-            <span className="text-center text-lg font-semibold text-primary-foreground">
-              {phase === "breathe-in" ? "Breathe In" : "Breathe Out"}
-            </span>
+            {/* Inner circle */}
+            <div
+              className={`flex items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary transition-all duration-[4000ms] ease-in-out ${
+                phase === "breathe-in" ? "h-32 w-32" : "h-14 w-14"
+              }`}
+            >
+              {/* Phase text */}
+              <span className={`text-center font-semibold text-primary-foreground transition-all duration-[4000ms] ${
+                phase === "breathe-in" ? "text-sm" : "text-[10px]"
+              }`}>
+                {phase === "breathe-in" ? "Breathe In" : "Breathe Out"}
+              </span>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Cycle counter */}
-      <div className="mt-12 text-center">
-        <p className="text-sm text-muted-foreground">Cycles Completed</p>
-        <p className="mt-1 text-4xl font-bold text-foreground">{cycleCount}</p>
-      </div>
+        {/* Cycle counter */}
+        <div className="mt-4 text-center">
+          <p className="text-xs text-muted-foreground">Cycles Completed</p>
+          <p className="text-2xl font-bold text-foreground">{cycleCount}</p>
+        </div>
 
-      {/* Done button */}
-      <div className="mt-8">
+        {/* Done button */}
         <Button
           onClick={handleDone}
-          className="h-12 rounded-full bg-primary px-8 text-base font-semibold"
+          className="mt-4 h-10 rounded-full bg-primary px-6 text-sm font-semibold"
         >
           Done
         </Button>
       </div>
-
-      {/* Tip */}
-      <p className="mt-6 max-w-xs text-center text-xs text-muted-foreground">
-        Try to complete at least 3-5 cycles for best results. Take as long as you need.
-      </p>
     </div>
   )
 }
