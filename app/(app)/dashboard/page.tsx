@@ -51,42 +51,52 @@ export default function DashboardPage() {
         <p className="text-muted-foreground">How are you feeling today?</p>
       </div>
 
-      {/* Mood selector - horizontal scrollable */}
-      <div className="space-y-3">
-        <p className="text-sm font-medium text-muted-foreground">Quick mood check-in</p>
-        <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
-          {moodEmojis.map((mood) => (
-            <button
-              key={mood.value}
-              onClick={() => setSelectedMood(mood.value)}
-              className={cn(
-                "flex flex-col items-center gap-2 rounded-2xl border-2 p-3 transition-all duration-200",
-                "min-w-[72px] group cursor-pointer",
-                selectedMood === mood.value
-                  ? "border-primary bg-primary/10 scale-105"
-                  : "border-border/50 bg-card hover:border-primary/50 hover:bg-primary/5 hover:scale-105 hover:shadow-md"
-              )}
-            >
-              <span className="text-3xl transition-transform duration-200 group-hover:scale-125">{mood.emoji}</span>
-              <span className="text-xs text-muted-foreground transition-colors duration-200 group-hover:text-foreground">{mood.label}</span>
-            </button>
-          ))}
-        </div>
+      {/* Mood selector */}
+      <Card className="border-border/50 bg-card/50">
+        <CardContent className="p-4 space-y-4">
+          <p className="text-sm font-medium text-foreground">Quick mood check-in</p>
+          <div className="flex justify-between gap-2">
+            {moodEmojis.map((mood) => (
+              <button
+                key={mood.value}
+                onClick={() => setSelectedMood(mood.value)}
+                className={cn(
+                  "flex flex-1 flex-col items-center gap-1.5 rounded-xl py-3 px-2 transition-all duration-200",
+                  selectedMood === mood.value
+                    ? "bg-primary/15 ring-2 ring-primary/50"
+                    : "bg-muted/50 hover:bg-muted"
+                )}
+              >
+                <span 
+                  className={cn(
+                    "text-2xl transition-transform duration-200",
+                    selectedMood === mood.value && "scale-110"
+                  )}
+                >
+                  {mood.emoji}
+                </span>
+                <span 
+                  className={cn(
+                    "text-[10px] font-medium transition-colors duration-200",
+                    selectedMood === mood.value ? "text-primary" : "text-muted-foreground"
+                  )}
+                >
+                  {mood.label}
+                </span>
+              </button>
+            ))}
+          </div>
 
-        {/* Mood feedback message */}
-        {selectedMood && (
-          <div className="animate-in fade-in slide-in-from-top-2 duration-300">
-            <div className="flex items-center gap-3 rounded-xl bg-primary/10 p-4 border border-primary/20">
-              <span className="text-2xl">
-                {moodEmojis.find((m) => m.value === selectedMood)?.emoji}
-              </span>
-              <p className="text-sm text-foreground">
+          {/* Mood feedback message */}
+          {selectedMood && (
+            <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 pt-1">
+              <p className="text-sm text-center text-muted-foreground">
                 {moodEmojis.find((m) => m.value === selectedMood)?.message}
               </p>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Stats cards - horizontal scroll */}
       <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
