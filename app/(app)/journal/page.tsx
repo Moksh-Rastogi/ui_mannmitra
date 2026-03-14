@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
 import { Slider } from "@/components/ui/slider"
-import { Mic, MicOff, Wand2, Save, ChevronRight } from "lucide-react"
+import { Input } from "@/components/ui/input"
+import { Mic, MicOff, Wand2, Save, ChevronRight, Plus, X, Hash } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const emotionChips = [
@@ -20,6 +21,19 @@ const emotionChips = [
   { label: "hopeful", category: "energetic" },
   { label: "grateful", category: "calm" },
   { label: "frustrated", category: "stressed" },
+]
+
+const predefinedHashtags = [
+  "work",
+  "exam",
+  "relationship",
+  "family",
+  "health",
+  "finance",
+  "selfcare",
+  "travel",
+  "friends",
+  "goals",
 ]
 
 const categoryColors: Record<string, string> = {
@@ -51,6 +65,10 @@ export default function JournalPage() {
   const [isRecording, setIsRecording] = useState(false)
   const [moodValue, setMoodValue] = useState(50)
   const [step, setStep] = useState<"mood" | "write">("mood")
+  const [selectedHashtags, setSelectedHashtags] = useState<string[]>([])
+  const [customHashtags, setCustomHashtags] = useState<string[]>([])
+  const [newHashtag, setNewHashtag] = useState("")
+  const [showHashtagInput, setShowHashtagInput] = useState(false)
 
   const currentMood = getMoodFromValue(moodValue)
 
@@ -61,6 +79,31 @@ export default function JournalPage() {
         : [...prev, emotion]
     )
   }
+
+  const toggleHashtag = (tag: string) => {
+    setSelectedHashtags((prev) =>
+      prev.includes(tag)
+        ? prev.filter((t) => t !== tag)
+        : [...prev, tag]
+    )
+  }
+
+  const addCustomHashtag = () => {
+    const tag = newHashtag.trim().toLowerCase().replace(/[^a-z0-9]/g, "")
+    if (tag && !customHashtags.includes(tag) && !predefinedHashtags.includes(tag)) {
+      setCustomHashtags((prev) => [...prev, tag])
+      setSelectedHashtags((prev) => [...prev, tag])
+      setNewHashtag("")
+      setShowHashtagInput(false)
+    }
+  }
+
+  const removeCustomHashtag = (tag: string) => {
+    setCustomHashtags((prev) => prev.filter((t) => t !== tag))
+    setSelectedHashtags((prev) => prev.filter((t) => t !== tag))
+  }
+
+  const allHashtags = [...predefinedHashtags, ...customHashtags]
 
   if (step === "mood") {
     return (
@@ -151,6 +194,83 @@ export default function JournalPage() {
               {chip.label}
             </Badge>
           ))}
+        </div>
+      </div>
+
+      {/* Hashtags section */}
+      <div className="mb-4">
+        <div className="mb-3 flex items-center justify-between">
+          <p className="text-sm text-muted-foreground flex items-center gap-1.5">
+            <Hash className="h-3.5 w-3.5" />
+            Add hashtags
+          </p>
+          <button
+            onClick={() => setShowHashtagInput(!showHashtagInput)}
+            className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 transition-colors"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Custom
+          </button>
+        </div>
+
+        {/* Custom hashtag input */}
+        {showHashtagInput && (
+          <div className="mb-3 flex gap-2 animate-in fade-in slide-in-from-top-2 duration-200">
+            <Input
+              value={newHashtag}
+              onChange={(e) => setNewHashtag(e.target.value)}
+              placeholder="Enter custom hashtag..."
+              className="h-9 text-sm"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault()
+                  addCustomHashtag()
+                }
+              }}
+            />
+            <Button
+              size="sm"
+              onClick={addCustomHashtag}
+              disabled={!newHashtag.trim()}
+              className="h-9 px-3"
+            >
+              Add
+            </Button>
+          </div>
+        )}
+
+        {/* Hashtag chips */}
+        <div className="flex flex-wrap gap-2">
+          {allHashtags.map((tag) => {
+            const isCustom = customHashtags.includes(tag)
+            const isSelected = selectedHashtags.includes(tag)
+            return (
+              <Badge
+                key={tag}
+                variant="outline"
+                className={cn(
+                  "cursor-pointer border px-2.5 py-1 text-xs transition-all",
+                  isSelected
+                    ? "bg-primary/15 text-primary border-primary/30"
+                    : "bg-muted/50 text-muted-foreground hover:bg-muted"
+                )}
+                onClick={() => toggleHashtag(tag)}
+              >
+                #{tag}
+                {isCustom && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      removeCustomHashtag(tag)
+                    }}
+                    className="ml-1.5 hover:text-destructive"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </Badge>
+            )
+          })}
         </div>
       </div>
 
