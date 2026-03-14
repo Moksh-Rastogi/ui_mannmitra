@@ -8,11 +8,11 @@ import { Mic, ChevronRight, Flame } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const moodEmojis = [
-  { emoji: "😊", label: "Happy", value: "happy" },
-  { emoji: "😌", label: "Calm", value: "calm" },
-  { emoji: "😐", label: "Neutral", value: "neutral" },
-  { emoji: "😔", label: "Low", value: "low" },
-  { emoji: "😫", label: "Stressed", value: "stressed" },
+  { emoji: "😊", label: "Happy", value: "happy", message: "Wonderful! It's great to see you feeling happy today." },
+  { emoji: "😌", label: "Calm", value: "calm", message: "That's lovely. A calm mind is a peaceful mind." },
+  { emoji: "😐", label: "Neutral", value: "neutral", message: "It's okay to feel neutral. Every day is a new opportunity." },
+  { emoji: "😔", label: "Low", value: "low", message: "We're sorry you're feeling low. Remember, it's okay to not be okay." },
+  { emoji: "😫", label: "Stressed", value: "stressed", message: "Take a deep breath. You've got this, and we're here for you." },
 ]
 
 const recentReflections = [
@@ -72,6 +72,20 @@ export default function DashboardPage() {
             </button>
           ))}
         </div>
+
+        {/* Mood feedback message */}
+        {selectedMood && (
+          <div className="animate-in fade-in slide-in-from-top-2 duration-300">
+            <div className="flex items-center gap-3 rounded-xl bg-primary/10 p-4 border border-primary/20">
+              <span className="text-2xl">
+                {moodEmojis.find((m) => m.value === selectedMood)?.emoji}
+              </span>
+              <p className="text-sm text-foreground">
+                {moodEmojis.find((m) => m.value === selectedMood)?.message}
+              </p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Stats cards - horizontal scroll */}
