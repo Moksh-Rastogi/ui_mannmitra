@@ -4,8 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Search, Mic, ChevronRight, Flame } from "lucide-react"
+import { Mic, ChevronRight, Flame } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const moodEmojis = [
@@ -52,15 +51,6 @@ export default function DashboardPage() {
         <p className="text-muted-foreground">How are you feeling today?</p>
       </div>
 
-      {/* Search bar */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder="Search your reflections..."
-          className="h-12 rounded-full border-border/50 bg-card pl-10 pr-4"
-        />
-      </div>
-
       {/* Mood selector - horizontal scrollable */}
       <div className="space-y-3">
         <p className="text-sm font-medium text-muted-foreground">Quick mood check-in</p>
@@ -70,15 +60,15 @@ export default function DashboardPage() {
               key={mood.value}
               onClick={() => setSelectedMood(mood.value)}
               className={cn(
-                "flex flex-col items-center gap-2 rounded-2xl border-2 p-3 transition-all",
-                "min-w-[72px]",
+                "flex flex-col items-center gap-2 rounded-2xl border-2 p-3 transition-all duration-200",
+                "min-w-[72px] group cursor-pointer",
                 selectedMood === mood.value
                   ? "border-primary bg-primary/10 scale-105"
-                  : "border-border/50 bg-card hover:border-primary/50"
+                  : "border-border/50 bg-card hover:border-primary/50 hover:bg-primary/5 hover:scale-105 hover:shadow-md"
               )}
             >
-              <span className="text-3xl">{mood.emoji}</span>
-              <span className="text-xs text-muted-foreground">{mood.label}</span>
+              <span className="text-3xl transition-transform duration-200 group-hover:scale-125">{mood.emoji}</span>
+              <span className="text-xs text-muted-foreground transition-colors duration-200 group-hover:text-foreground">{mood.label}</span>
             </button>
           ))}
         </div>
