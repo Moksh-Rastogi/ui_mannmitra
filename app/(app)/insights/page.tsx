@@ -15,7 +15,7 @@ import {
   Cell,
 } from "recharts"
 import { cn } from "@/lib/utils"
-import { TrendingUp, TrendingDown, Moon, Footprints, Brain } from "lucide-react"
+import { TrendingUp, Moon, Footprints, Brain, Smartphone } from "lucide-react"
 
 const topTagsData = [
   { tag: "health", count: 18 },
@@ -31,6 +31,63 @@ const moodDistribution = [
   { name: "Energetic", value: 25, color: "var(--mood-energetic)" },
   { name: "Low", value: 20, color: "var(--mood-low)" },
   { name: "Stressed", value: 15, color: "var(--mood-stressed)" },
+]
+
+const sleepData = [
+  { day: "Mon", hours: 6.5 },
+  { day: "Tue", hours: 7.2 },
+  { day: "Wed", hours: 5.8 },
+  { day: "Thu", hours: 7.5 },
+  { day: "Fri", hours: 8.0 },
+  { day: "Sat", hours: 8.5 },
+  { day: "Sun", hours: 7.0 },
+]
+
+const screenTimeData = [
+  { day: "Mon", hours: 5.2 },
+  { day: "Tue", hours: 4.8 },
+  { day: "Wed", hours: 6.1 },
+  { day: "Thu", hours: 3.5 },
+  { day: "Fri", hours: 4.2 },
+  { day: "Sat", hours: 7.0 },
+  { day: "Sun", hours: 5.5 },
+]
+
+const stepsData = [
+  { day: "Mon", steps: 8200 },
+  { day: "Tue", steps: 6500 },
+  { day: "Wed", steps: 9100 },
+  { day: "Thu", steps: 7800 },
+  { day: "Fri", steps: 10200 },
+  { day: "Sat", steps: 12000 },
+  { day: "Sun", steps: 5400 },
+]
+
+const journalMoodData = [
+  { day: "Mon", mood: 6 },
+  { day: "Tue", mood: 5 },
+  { day: "Wed", mood: 7 },
+  { day: "Thu", mood: 6 },
+  { day: "Fri", mood: 8 },
+  { day: "Sat", mood: 9 },
+  { day: "Sun", mood: 7 },
+]
+
+// 30 days mood heatmap data
+const moodColors = {
+  happy: "#4ade80",
+  calm: "#60a5fa",
+  neutral: "#a1a1aa",
+  low: "#f97316",
+  stressed: "#ef4444",
+}
+
+const moodHeatmapData = [
+  "happy", "calm", "neutral", "happy", "stressed", "low", "calm",
+  "happy", "happy", "calm", "neutral", "calm", "happy", "stressed",
+  "calm", "low", "neutral", "happy", "calm", "happy", "calm",
+  "neutral", "stressed", "calm", "happy", "happy", "low", "calm",
+  "happy", "calm",
 ]
 
 const tabs = ["Overview", "Patterns", "Reports"]
@@ -170,83 +227,108 @@ export default function InsightsPage() {
             </Card>
           </div>
 
-          {/* Mood distribution donut */}
+          {/* Sleep Hours Chart */}
           <Card className="border-border/50">
             <CardContent className="p-4">
-              <p className="mb-4 font-semibold text-foreground">Mood Distribution</p>
-              <div className="flex items-center gap-6">
-                <div className="relative h-32 w-32">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={moodDistribution}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={35}
-                        outerRadius={55}
-                        paddingAngle={3}
-                        dataKey="value"
-                      >
-                        {moodDistribution.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color} />
-                        ))}
-                      </Pie>
-                    </PieChart>
-                  </ResponsiveContainer>
-                  {/* Center label */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <p className="text-xl font-bold text-foreground">35%</p>
-                    <p className="text-xs text-muted-foreground">Calm</p>
-                  </div>
-                </div>
-
-                {/* Legend */}
-                <div className="flex flex-col gap-2">
-                  {moodDistribution.map((item) => (
-                    <div key={item.name} className="flex items-center gap-2">
-                      <div
-                        className="h-3 w-3 rounded-full"
-                        style={{ backgroundColor: item.color }}
-                      />
-                      <span className="text-sm text-muted-foreground">{item.name}</span>
-                      <span className="ml-auto text-sm font-medium text-foreground">
-                        {item.value}%
-                      </span>
-                    </div>
-                  ))}
-                </div>
+              <div className="mb-4 flex items-center gap-2">
+                <Moon className="h-4 w-4 text-secondary" />
+                <p className="font-semibold text-foreground">Sleep Hours</p>
+                <span className="ml-auto rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">7 Days</span>
+              </div>
+              <div className="h-32">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={sleepData}>
+                    <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                    <YAxis hide domain={[0, 10]} />
+                    <Bar dataKey="hours" fill="var(--secondary)" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
               </div>
             </CardContent>
           </Card>
 
-          {/* Trend line chart */}
+          {/* Screen Time Chart */}
           <Card className="border-border/50">
             <CardContent className="p-4">
-              <div className="mb-4 flex items-center justify-between">
-                <p className="font-semibold text-foreground">Mood Trend</p>
-                <span className="rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">
-                  Weekly
-                </span>
+              <div className="mb-4 flex items-center gap-2">
+                <Smartphone className="h-4 w-4 text-orange-500" />
+                <p className="font-semibold text-foreground">Screen Time</p>
+                <span className="ml-auto rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">7 Days</span>
               </div>
-              <div className="h-40">
+              <div className="h-32">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={weeklyMoodData}>
-                    <XAxis
-                      dataKey="day"
-                      axisLine={false}
-                      tickLine={false}
-                      tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
-                    />
+                  <BarChart data={screenTimeData}>
+                    <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
                     <YAxis hide domain={[0, 10]} />
-                    <Line
-                      type="monotone"
-                      dataKey="mood"
-                      stroke="var(--primary)"
-                      strokeWidth={3}
-                      dot={{ r: 4, fill: "var(--primary)" }}
-                    />
+                    <Bar dataKey="hours" fill="#f97316" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Steps Chart */}
+          <Card className="border-border/50">
+            <CardContent className="p-4">
+              <div className="mb-4 flex items-center gap-2">
+                <Footprints className="h-4 w-4 text-accent" />
+                <p className="font-semibold text-foreground">Steps Walked</p>
+                <span className="ml-auto rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">7 Days</span>
+              </div>
+              <div className="h-32">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={stepsData}>
+                    <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                    <YAxis hide domain={[0, 15000]} />
+                    <Bar dataKey="steps" fill="var(--accent)" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Journal Mood Detection Chart */}
+          <Card className="border-border/50">
+            <CardContent className="p-4">
+              <div className="mb-4 flex items-center gap-2">
+                <Brain className="h-4 w-4 text-primary" />
+                <p className="font-semibold text-foreground">Journal Mood Detection</p>
+                <span className="ml-auto rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">7 Days</span>
+              </div>
+              <div className="h-32">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={journalMoodData}>
+                    <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                    <YAxis hide domain={[0, 10]} />
+                    <Line type="monotone" dataKey="mood" stroke="var(--primary)" strokeWidth={3} dot={{ r: 4, fill: "var(--primary)" }} />
                   </LineChart>
                 </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* 30 Day Mood Heatmap */}
+          <Card className="border-border/50">
+            <CardContent className="p-4">
+              <p className="mb-4 font-semibold text-foreground">30 Day Mood Heatmap</p>
+              <div className="grid grid-cols-7 gap-1.5">
+                {moodHeatmapData.map((mood, index) => (
+                  <div
+                    key={index}
+                    className="aspect-square rounded-sm"
+                    style={{ backgroundColor: moodColors[mood as keyof typeof moodColors] }}
+                    title={`Day ${index + 1}: ${mood}`}
+                  />
+                ))}
+              </div>
+              {/* Legend */}
+              <div className="mt-4 flex flex-wrap gap-3">
+                {Object.entries(moodColors).map(([mood, color]) => (
+                  <div key={mood} className="flex items-center gap-1.5">
+                    <div className="h-3 w-3 rounded-sm" style={{ backgroundColor: color }} />
+                    <span className="text-xs capitalize text-muted-foreground">{mood}</span>
+                  </div>
+                ))}
               </div>
             </CardContent>
           </Card>
