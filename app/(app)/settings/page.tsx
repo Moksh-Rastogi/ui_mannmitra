@@ -23,6 +23,8 @@ import {
   HelpCircle,
   Languages,
   Info,
+  Phone,
+  Globe,
 } from "lucide-react"
 import {
   AlertDialog,
@@ -49,6 +51,7 @@ export default function SettingsPage() {
   
   const [language, setLanguage] = useState<"en" | "hi">("en")
   const [aboutExpanded, setAboutExpanded] = useState(false)
+  const [crisisExpanded, setCrisisExpanded] = useState(false)
 
   const updateSetting = (key: keyof typeof settings, value: boolean) => {
     setSettings((prev) => ({ ...prev, [key]: value }))
@@ -277,9 +280,85 @@ export default function SettingsPage() {
         </Card>
       </div>
 
+      {/* Crisis Resources */}
+      <div className="space-y-3">
+        <p className="text-sm font-medium text-destructive">
+          {language === "en" ? "Crisis Resources" : "संकट संसाधन"}
+        </p>
+        <Card className="border-destructive/30 bg-destructive/5 overflow-hidden">
+          <button 
+            className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-destructive/10"
+            onClick={() => setCrisisExpanded(!crisisExpanded)}
+          >
+            <Phone className="h-5 w-5 flex-shrink-0 text-destructive" />
+            <p className="flex-1 font-medium text-foreground">
+              {language === "en" ? "Emergency Helplines" : "आपातकालीन हेल्पलाइन"}
+            </p>
+            <ChevronDown 
+              className={cn(
+                "h-5 w-5 text-destructive transition-transform duration-200",
+                crisisExpanded && "rotate-180"
+              )} 
+            />
+          </button>
+          {crisisExpanded && (
+            <div className="border-t border-destructive/20 px-4 pb-4 pt-3 space-y-4">
+              <p className="text-sm text-muted-foreground">
+                {language === "en" 
+                  ? "If you are in immediate danger or thinking about harming yourself, please reach out for help now."
+                  : "यदि आप तत्काल खतरे में हैं या खुद को नुकसान पहुंचाने के बारे में सोच रहे हैं, तो कृपया अभी मदद के लिए संपर्क करें।"
+                }
+              </p>
+              
+              <div className="space-y-3">
+                {/* iCall India */}
+                <a 
+                  href="tel:9152987821" 
+                  className="flex items-center gap-3 p-3 rounded-lg bg-background/50 hover:bg-background transition-colors"
+                >
+                  <Phone className="h-4 w-4 text-destructive" />
+                  <span className="text-base" suppressHydrationWarning>🇮🇳</span>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-foreground">iCall (India)</p>
+                    <p className="text-xs text-muted-foreground">9152987821</p>
+                  </div>
+                </a>
+                
+                {/* Vandrevala Foundation */}
+                <a 
+                  href="tel:1860-2662-345" 
+                  className="flex items-center gap-3 p-3 rounded-lg bg-background/50 hover:bg-background transition-colors"
+                >
+                  <Phone className="h-4 w-4 text-destructive" />
+                  <span className="text-base" suppressHydrationWarning>🇮🇳</span>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-foreground">Vandrevala Foundation</p>
+                    <p className="text-xs text-muted-foreground">1860-2662-345</p>
+                  </div>
+                </a>
+                
+                {/* Crisis Text Line */}
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-background/50">
+                  <Phone className="h-4 w-4 text-destructive" />
+                  <Globe className="h-4 w-4 text-green-500" />
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-foreground">Crisis Text Line</p>
+                    <p className="text-xs text-muted-foreground">
+                      {language === "en" ? "Text HOME to 741741" : "741741 पर HOME भेजें"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </Card>
+      </div>
+
       {/* Danger zone */}
       <div className="space-y-3">
-        <p className="text-sm font-medium text-destructive">Danger Zone</p>
+        <p className="text-sm font-medium text-destructive">
+          {language === "en" ? "Danger Zone" : "खतरनाक क्षेत्र"}
+        </p>
         <Card className="border-destructive/20">
           <CardContent className="divide-y divide-border/50 p-0">
             <AlertDialog>
