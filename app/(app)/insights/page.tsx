@@ -245,7 +245,7 @@ export default function InsightsPage() {
     drawBarChart(tagChartData, 50, yPos, 100, 6, "#6366f1")
     yPos += (topTagsData.length * 9) + 15
     
-    // Weekly Summary Section
+    // Weekly Summary Section - Only current week and last week
     checkPageBreak(80)
     doc.setFontSize(16)
     doc.setFont("helvetica", "bold")
@@ -255,7 +255,10 @@ export default function InsightsPage() {
     
     doc.setFontSize(10)
     doc.setFont("helvetica", "normal")
-    weeklyReportsData.slice(0, 4).forEach((week) => {
+    
+    // Only include This Week (index 0) and Last Week (index 1)
+    const recentWeeks = weeklyReportsData.slice(0, 2)
+    recentWeeks.forEach((week) => {
       checkPageBreak(35)
       
       // Week header with background

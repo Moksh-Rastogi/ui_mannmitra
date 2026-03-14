@@ -72,6 +72,7 @@ export default function DashboardPage() {
                     "text-xl sm:text-2xl transition-transform duration-200",
                     selectedMood === mood.value && "scale-110"
                   )}
+                  suppressHydrationWarning
                 >
                   {mood.emoji}
                 </span>
@@ -171,7 +172,7 @@ export default function DashboardPage() {
             >
               <CardContent className="flex items-center gap-4 p-4">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted">
-                  <span className="text-2xl">
+                  <span className="text-2xl" suppressHydrationWarning>
                     {moodEmojis.find((m) => m.value === reflection.mood)?.emoji}
                   </span>
                 </div>
