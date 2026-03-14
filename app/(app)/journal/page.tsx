@@ -111,11 +111,22 @@ export default function JournalPage() {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] flex-col px-4 py-6">
         {/* Title */}
-        <div className="mb-8 text-center">
+        <div className="mb-6 text-center">
           <h2 className="text-xl font-semibold text-foreground">Track Your Feelings</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             How are you feeling right now?
           </p>
+        </div>
+
+        {/* Feeling panicked button */}
+        <div className="mb-6 flex justify-center">
+          <button
+            onClick={() => setShowBreathingExercise(true)}
+            className="flex items-center gap-2 rounded-full bg-secondary/15 px-4 py-2.5 text-secondary transition-colors hover:bg-secondary/25"
+          >
+            <Wind className="h-4 w-4" />
+            <span className="text-sm font-medium">Feeling Panicked?</span>
+          </button>
         </div>
 
         {/* Mood face display */}
@@ -160,6 +171,11 @@ export default function JournalPage() {
             <ChevronRight className="ml-2 h-5 w-5" />
           </Button>
         </div>
+
+        {/* Breathing exercise overlay */}
+        {showBreathingExercise && (
+          <BreathingExercise onDone={() => setShowBreathingExercise(false)} />
+        )}
       </div>
     )
   }
