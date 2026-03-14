@@ -55,13 +55,13 @@ export default function DashboardPage() {
       <Card className="border-border/50 bg-card/50">
         <CardContent className="p-4 space-y-4">
           <p className="text-sm font-medium text-foreground">Quick mood check-in</p>
-          <div className="flex justify-between gap-2">
+          <div className="grid grid-cols-5 gap-1 sm:gap-3">
             {moodEmojis.map((mood) => (
               <button
                 key={mood.value}
                 onClick={() => setSelectedMood(mood.value)}
                 className={cn(
-                  "flex flex-1 flex-col items-center gap-1.5 rounded-xl py-3 px-2 transition-all duration-200",
+                  "flex flex-col items-center gap-1 sm:gap-1.5 rounded-lg sm:rounded-xl py-2 sm:py-3 px-1 sm:px-2 transition-all duration-200",
                   selectedMood === mood.value
                     ? "bg-primary/15 ring-2 ring-primary/50"
                     : "bg-muted/50 hover:bg-muted"
@@ -69,7 +69,7 @@ export default function DashboardPage() {
               >
                 <span 
                   className={cn(
-                    "text-2xl transition-transform duration-200",
+                    "text-xl sm:text-2xl transition-transform duration-200",
                     selectedMood === mood.value && "scale-110"
                   )}
                 >
@@ -77,7 +77,7 @@ export default function DashboardPage() {
                 </span>
                 <span 
                   className={cn(
-                    "text-[10px] font-medium transition-colors duration-200",
+                    "text-[9px] sm:text-[11px] font-medium transition-colors duration-200 truncate w-full text-center",
                     selectedMood === mood.value ? "text-primary" : "text-muted-foreground"
                   )}
                 >
