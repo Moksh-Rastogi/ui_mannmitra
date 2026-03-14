@@ -17,6 +17,7 @@ import {
   Activity,
   Smartphone,
   ChevronRight,
+  ChevronDown,
   LogOut,
   User,
   HelpCircle,
@@ -47,6 +48,7 @@ export default function SettingsPage() {
   })
   
   const [language, setLanguage] = useState<"en" | "hi">("en")
+  const [aboutExpanded, setAboutExpanded] = useState(false)
 
   const updateSetting = (key: keyof typeof settings, value: boolean) => {
     setSettings((prev) => ({ ...prev, [key]: value }))
@@ -197,18 +199,54 @@ export default function SettingsPage() {
       {/* About */}
       <div className="space-y-3">
         <p className="text-sm font-medium text-primary">About</p>
-        <Card className="border-amber-500/30 bg-amber-950/20">
-          <CardContent className="p-4">
-            <div className="flex items-start gap-3">
-              <Info className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500" />
-              <p className="text-sm text-muted-foreground">
-                {language === "en" 
-                  ? "The Silent Spiral is a reflection tool — not a clinical diagnostic application. It does not provide medical advice, diagnoses, or treatment recommendations."
-                  : "द साइलेंट स्पाइरल एक आत्मचिंतन उपकरण है — यह कोई नैदानिक निदान एप्लिकेशन नहीं है। यह चिकित्सा सलाह, निदान या उपचार की सिफारिशें प्रदान नहीं करता है।"
-                }
-              </p>
+        <Card className="border-amber-500/30 bg-amber-950/20 overflow-hidden">
+          <button 
+            className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-amber-950/30"
+            onClick={() => setAboutExpanded(!aboutExpanded)}
+          >
+            <Info className="h-5 w-5 flex-shrink-0 text-amber-500" />
+            <p className="flex-1 font-medium text-foreground">
+              {language === "en" ? "About The Silent Spiral" : "द साइलेंट स्पाइरल के बारे में"}
+            </p>
+            <ChevronDown 
+              className={cn(
+                "h-5 w-5 text-amber-500 transition-transform duration-200",
+                aboutExpanded && "rotate-180"
+              )} 
+            />
+          </button>
+          {aboutExpanded && (
+            <div className="border-t border-amber-500/20 px-4 pb-4 pt-3 space-y-4">
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-amber-500 uppercase tracking-wide">
+                  {language === "en" ? "Disclaimer" : "अस्वीकरण"}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {language === "en" 
+                    ? "The Silent Spiral is a reflection tool — not a clinical diagnostic application. It does not provide medical advice, diagnoses, or treatment recommendations."
+                    : "द साइलेंट स्पाइरल एक आत्मचिंतन उपकरण है — यह कोई नैदानिक निदान एप्लिकेशन नहीं है। यह चिकित्सा सलाह, निदान या उपचार की सिफारिशें प्रदान नहीं करता है।"
+                  }
+                </p>
+              </div>
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-amber-500 uppercase tracking-wide">
+                  {language === "en" ? "Your Privacy" : "आपकी गोपनीयता"}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {language === "en" 
+                    ? "Your data stays on your device. We do not collect, store, or share any personal information or journal entries."
+                    : "आपका डेटा आपके डिवाइस पर ही रहता है। हम कोई भी व्यक्तिगत जानकारी या जर्नल प्रविष्टियाँ एकत्र, संग्रहीत या साझा नहीं करते हैं।"
+                  }
+                </p>
+              </div>
+              <div className="flex items-center justify-between pt-2 border-t border-amber-500/10">
+                <p className="text-xs text-muted-foreground">
+                  {language === "en" ? "Version" : "संस्करण"}
+                </p>
+                <p className="text-xs font-medium text-foreground">1.0.0</p>
+              </div>
             </div>
-          </CardContent>
+          )}
         </Card>
       </div>
 
