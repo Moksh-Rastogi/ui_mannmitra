@@ -20,6 +20,8 @@ import {
   LogOut,
   User,
   HelpCircle,
+  Languages,
+  Info,
 } from "lucide-react"
 import {
   AlertDialog,
@@ -43,6 +45,8 @@ export default function SettingsPage() {
     notifications: false,
     darkMode: false,
   })
+  
+  const [language, setLanguage] = useState<"en" | "hi">("en")
 
   const updateSetting = (key: keyof typeof settings, value: boolean) => {
     setSettings((prev) => ({ ...prev, [key]: value }))
@@ -160,6 +164,50 @@ export default function SettingsPage() {
               checked={settings.darkMode}
               onCheckedChange={(checked) => updateSetting("darkMode", checked)}
             />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Language */}
+      <div className="space-y-3">
+        <p className="text-sm font-medium text-primary">Language / भाषा</p>
+        <Card className="border-border/50">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-4">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                <Languages className="h-5 w-5 text-primary" />
+              </div>
+              <div className="flex-1">
+                <p className="font-medium text-foreground">
+                  {language === "en" ? "English" : "हिन्दी"}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {language === "en" ? "हिन्दी में बदलें" : "Switch to English"}
+                </p>
+              </div>
+              <Switch 
+                checked={language === "hi"} 
+                onCheckedChange={(checked) => setLanguage(checked ? "hi" : "en")} 
+              />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* About */}
+      <div className="space-y-3">
+        <p className="text-sm font-medium text-primary">About</p>
+        <Card className="border-amber-500/30 bg-amber-950/20">
+          <CardContent className="p-4">
+            <div className="flex items-start gap-3">
+              <Info className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500" />
+              <p className="text-sm text-muted-foreground">
+                {language === "en" 
+                  ? "The Silent Spiral is a reflection tool — not a clinical diagnostic application. It does not provide medical advice, diagnoses, or treatment recommendations."
+                  : "द साइलेंट स्पाइरल एक आत्मचिंतन उपकरण है — यह कोई नैदानिक निदान एप्लिकेशन नहीं है। यह चिकित्सा सलाह, निदान या उपचार की सिफारिशें प्रदान नहीं करता है।"
+                }
+              </p>
+            </div>
           </CardContent>
         </Card>
       </div>
