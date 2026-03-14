@@ -156,62 +156,127 @@ export default function InsightsPage() {
     const doc = new jsPDF()
     
     const pageWidth = doc.internal.pageSize.getWidth()
+    const pageHeight = doc.internal.pageSize.getHeight()
     let yPos = 20
+    
+    const userName = "John Doe"
+    
+    // Helper function to check and add new page if needed
+    const checkPageBreak = (requiredSpace: number) => {
+      if (yPos + requiredSpace > pageHeight - 30) {
+        doc.addPage()
+        yPos = 20
+        return true
+      }
+      return false
+    }
+    
+    // Helper function to draw a simple bar chart
+    const drawBarChart = (data: { label: string; value: number; maxValue: number }[], startX: number, startY: number, barWidth: number, barHeight: number, color: string) => {
+      data.forEach((item, index) => {
+        const barLength = (item.value / item.maxValue) * barWidth
+        doc.setFillColor(color)
+        doc.rect(startX, startY + (index * (barHeight + 3)), barLength, barHeight, "F")
+        doc.setFontSize(8)
+        doc.setTextColor(80)
+        doc.text(item.label, startX - 25, startY + (index * (barHeight + 3)) + barHeight - 1)
+        doc.text(item.value.toString(), startX + barLength + 3, startY + (index * (barHeight + 3)) + barHeight - 1)
+      })
+    }
     
     // Header
     doc.setFontSize(24)
     doc.setFont("helvetica", "bold")
+    doc.setTextColor(40)
     doc.text("Mental Wellness Insights Report", pageWidth / 2, yPos, { align: "center" })
-    yPos += 10
+    yPos += 12
+    
+    // User name
+    doc.setFontSize(14)
+    doc.setFont("helvetica", "normal")
+    doc.setTextColor(80)
+    doc.text(`Prepared for: ${userName}`, pageWidth / 2, yPos, { align: "center" })
+    yPos += 8
     
     doc.setFontSize(10)
-    doc.setFont("helvetica", "normal")
-    doc.setTextColor(100)
+    doc.setTextColor(120)
     doc.text(`Generated on ${new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}`, pageWidth / 2, yPos, { align: "center" })
-    yPos += 15
+    yPos += 12
     
     // Divider line
     doc.setDrawColor(200)
+    doc.setLineWidth(0.5)
     doc.line(20, yPos, pageWidth - 20, yPos)
     yPos += 15
     
-    // Overview Section
-    doc.setTextColor(0)
+    // Overview Section with visual elements
+    doc.setTextColor(40)
     doc.setFontSize(16)
     doc.setFont("helvetica", "bold")
     doc.text("Overview", 20, yPos)
-    yPos += 10
+    yPos += 12
     
-    doc.setFontSize(11)
+    // Today's mood card
+    doc.setFillColor(245, 247, 250)
+    doc.roundedRect(20, yPos - 3, 50, 20, 3, 3, "F")
+    doc.setFontSize(10)
     doc.setFont("helvetica", "normal")
-    doc.text(`Today's Mood: ${todayMood}`, 20, yPos)
+    doc.setTextColor(100)
+    doc.text("Today's Mood", 25, yPos + 4)
+    doc.setFontSize(14)
+    doc.setFont("helvetica", "bold")
+    doc.setTextColor(40)
+    doc.text(todayMood, 25, yPos + 13)
+    yPos += 25
+    
+    // Tags section with visual bar chart
+    doc.setFontSize(12)
+    doc.setFont("helvetica", "bold")
+    doc.setTextColor(40)
+    doc.text("Most Used Tags", 20, yPos)
     yPos += 8
     
-    doc.text("Most Used Tags:", 20, yPos)
-    yPos += 6
-    topTagsData.forEach((tag) => {
-      doc.text(`  #${tag.tag}: ${tag.count} entries`, 25, yPos)
-      yPos += 5
-    })
-    yPos += 10
+    const maxTagCount = Math.max(...topTagsData.map(t => t.count))
+    const tagChartData = topTagsData.map(tag => ({
+      label: `#${tag.tag}`,
+      value: tag.count,
+      maxValue: maxTagCount
+    }))
+    drawBarChart(tagChartData, 50, yPos, 100, 6, "#6366f1")
+    yPos += (topTagsData.length * 9) + 15
     
     // Weekly Summary Section
+    checkPageBreak(80)
     doc.setFontSize(16)
     doc.setFont("helvetica", "bold")
+    doc.setTextColor(40)
     doc.text("Weekly Summary", 20, yPos)
-    yPos += 10
+    yPos += 12
     
-    doc.setFontSize(11)
+    doc.setFontSize(10)
     doc.setFont("helvetica", "normal")
     weeklyReportsData.slice(0, 4).forEach((week) => {
-      doc.setFont("helvetica", "bold")
-      doc.text(`${week.label} (${week.dateRange})`, 20, yPos)
-      yPos += 6
-      doc.setFont("helvetica", "normal")
-      doc.text(`Avg Mood: ${week.avgMood}  |  Entries: ${week.entries}  |  Best Day: ${week.bestDay}`, 25, yPos)
-      yPos += 5
+      checkPageBreak(35)
       
-      // Wrap summary text
+      // Week header with background
+      doc.setFillColor(248, 250, 252)
+      doc.roundedRect(20, yPos - 4, pageWidth - 40, 14, 2, 2, "F")
+      
+      doc.setFont("helvetica", "bold")
+      doc.setTextColor(40)
+      doc.text(`${week.label} (${week.dateRange})`, 25, yPos + 4)
+      yPos += 14
+      
+      // Stats row
+      doc.setFont("helvetica", "normal")
+      doc.setTextColor(80)
+      doc.text(`Avg Mood: ${week.avgMood}`, 25, yPos)
+      doc.text(`Entries: ${week.entries}`, 75, yPos)
+      doc.text(`Best Day: ${week.bestDay}`, 120, yPos)
+      yPos += 7
+      
+      // Summary
+      doc.setTextColor(100)
       const summaryLines = doc.splitTextToSize(week.summary, pageWidth - 50)
       summaryLines.forEach((line: string) => {
         doc.text(line, 25, yPos)
@@ -220,35 +285,167 @@ export default function InsightsPage() {
       yPos += 8
     })
     
-    // Key Insights Section
+    // Key Insights & Trends Section - Always start on new area
+    checkPageBreak(100)
     yPos += 5
     doc.setFontSize(16)
     doc.setFont("helvetica", "bold")
+    doc.setTextColor(40)
     doc.text("Key Insights & Trends", 20, yPos)
-    yPos += 10
+    yPos += 12
     
-    doc.setFontSize(11)
+    const trendIcons = {
+      up: "+",
+      down: "-",
+      neutral: "="
+    }
+    
+    const trendColors: Record<string, string> = {
+      up: "#22c55e",
+      down: "#ef4444",
+      neutral: "#6b7280"
+    }
+    
+    doc.setFontSize(10)
     trendInsights.forEach((insight, index) => {
+      checkPageBreak(30)
+      
+      // Insight card with background
+      doc.setFillColor(250, 251, 252)
+      doc.roundedRect(20, yPos - 3, pageWidth - 40, 25, 3, 3, "F")
+      
+      // Trend indicator circle
+      const trendColor = trendColors[insight.trend] || "#6b7280"
+      doc.setFillColor(trendColor)
+      doc.circle(28, yPos + 6, 4, "F")
+      doc.setTextColor(255, 255, 255)
+      doc.setFontSize(8)
       doc.setFont("helvetica", "bold")
-      doc.text(`${index + 1}. ${insight.title}`, 20, yPos)
-      yPos += 6
+      doc.text(trendIcons[insight.trend as keyof typeof trendIcons], 26, yPos + 8)
+      
+      // Title
+      doc.setFontSize(11)
+      doc.setFont("helvetica", "bold")
+      doc.setTextColor(40)
+      doc.text(`${index + 1}. ${insight.title}`, 38, yPos + 5)
+      
+      // Description
       doc.setFont("helvetica", "normal")
-      const insightLines = doc.splitTextToSize(insight.description, pageWidth - 50)
-      insightLines.forEach((line: string) => {
-        doc.text(line, 25, yPos)
-        yPos += 5
+      doc.setFontSize(9)
+      doc.setTextColor(80)
+      const insightLines = doc.splitTextToSize(insight.description, pageWidth - 65)
+      insightLines.forEach((line: string, lineIndex: number) => {
+        doc.text(line, 38, yPos + 12 + (lineIndex * 4))
       })
-      yPos += 6
+      yPos += 30
     })
     
-    // Footer
-    yPos = doc.internal.pageSize.getHeight() - 20
+    // Behavioral Patterns Summary
+    checkPageBreak(60)
+    yPos += 10
+    doc.setFontSize(16)
+    doc.setFont("helvetica", "bold")
+    doc.setTextColor(40)
+    doc.text("Behavioral Patterns (7-Day Avg)", 20, yPos)
+    yPos += 12
+    
+    // Sleep data mini chart
+    doc.setFontSize(10)
+    doc.setFont("helvetica", "bold")
+    doc.text("Sleep Hours", 20, yPos)
+    yPos += 6
+    const avgSleep = (sleepData.reduce((sum, d) => sum + d.hours, 0) / sleepData.length).toFixed(1)
+    doc.setFont("helvetica", "normal")
+    doc.setTextColor(80)
+    sleepData.forEach((d, i) => {
+      const barHeight = (d.hours / 10) * 20
+      doc.setFillColor("#818cf8")
+      doc.rect(25 + (i * 22), yPos + 20 - barHeight, 15, barHeight, "F")
+      doc.setFontSize(7)
+      doc.setTextColor(100)
+      doc.text(d.day, 27 + (i * 22), yPos + 25)
+    })
+    doc.setFontSize(9)
+    doc.setTextColor(60)
+    doc.text(`Avg: ${avgSleep}h`, 180, yPos + 10)
+    yPos += 35
+    
+    // Screen Time mini chart
+    doc.setFontSize(10)
+    doc.setFont("helvetica", "bold")
+    doc.setTextColor(40)
+    doc.text("Screen Time", 20, yPos)
+    yPos += 6
+    const avgScreenTime = (screenTimeData.reduce((sum, d) => sum + d.hours, 0) / screenTimeData.length).toFixed(1)
+    doc.setFont("helvetica", "normal")
+    screenTimeData.forEach((d, i) => {
+      const barHeight = (d.hours / 10) * 20
+      doc.setFillColor("#f97316")
+      doc.rect(25 + (i * 22), yPos + 20 - barHeight, 15, barHeight, "F")
+      doc.setFontSize(7)
+      doc.setTextColor(100)
+      doc.text(d.day, 27 + (i * 22), yPos + 25)
+    })
+    doc.setFontSize(9)
+    doc.setTextColor(60)
+    doc.text(`Avg: ${avgScreenTime}h`, 180, yPos + 10)
+    yPos += 35
+    
+    // Steps mini chart
+    doc.setFontSize(10)
+    doc.setFont("helvetica", "bold")
+    doc.setTextColor(40)
+    doc.text("Daily Steps", 20, yPos)
+    yPos += 6
+    const avgSteps = Math.round(stepsData.reduce((sum, d) => sum + d.steps, 0) / stepsData.length)
+    doc.setFont("helvetica", "normal")
+    stepsData.forEach((d, i) => {
+      const barHeight = (d.steps / 15000) * 20
+      doc.setFillColor("#22c55e")
+      doc.rect(25 + (i * 22), yPos + 20 - barHeight, 15, barHeight, "F")
+      doc.setFontSize(7)
+      doc.setTextColor(100)
+      doc.text(d.day, 27 + (i * 22), yPos + 25)
+    })
+    doc.setFontSize(9)
+    doc.setTextColor(60)
+    doc.text(`Avg: ${avgSteps.toLocaleString()}`, 180, yPos + 10)
+    yPos += 35
+    
+    // Mood Distribution
+    checkPageBreak(50)
+    doc.setFontSize(10)
+    doc.setFont("helvetica", "bold")
+    doc.setTextColor(40)
+    doc.text("Mood Distribution", 20, yPos)
+    yPos += 10
+    
+    moodDistribution.forEach((mood, i) => {
+      const barWidth = (mood.value / 100) * 120
+      const colors: Record<string, string> = {
+        "Calm": "#60a5fa",
+        "Energetic": "#4ade80",
+        "Low": "#f97316",
+        "Stressed": "#ef4444"
+      }
+      doc.setFillColor(colors[mood.name] || "#6b7280")
+      doc.rect(60, yPos + (i * 10), barWidth, 7, "F")
+      doc.setFontSize(8)
+      doc.setTextColor(80)
+      doc.text(mood.name, 25, yPos + (i * 10) + 5)
+      doc.text(`${mood.value}%`, 60 + barWidth + 5, yPos + (i * 10) + 5)
+    })
+    
+    // Footer on last page
+    const finalY = pageHeight - 20
     doc.setFontSize(9)
     doc.setTextColor(150)
-    doc.text("This report is generated from your personal wellness data. Keep journaling for more accurate insights.", pageWidth / 2, yPos, { align: "center" })
+    doc.text("This report is generated from your personal wellness data. Keep journaling for more accurate insights.", pageWidth / 2, finalY, { align: "center" })
+    doc.setFontSize(8)
+    doc.text("The Silent Spiral - Your Mental Wellness Companion", pageWidth / 2, finalY + 6, { align: "center" })
     
     // Save
-    doc.save("wellness-insights-report.pdf")
+    doc.save(`${userName.replace(/\s+/g, "-").toLowerCase()}-wellness-report.pdf`)
     setIsDownloading(false)
   }
 
