@@ -18,12 +18,12 @@ import { cn } from "@/lib/utils"
 import { TrendingUp, TrendingDown, Moon, Footprints, Brain } from "lucide-react"
 
 const topTagsData = [
-  { tag: "work", count: 24 },
   { tag: "health", count: 18 },
-  { tag: "family", count: 15 },
-  { tag: "selfcare", count: 12 },
+  { tag: "work", count: 24 },
   { tag: "goals", count: 9 },
+  { tag: "family", count: 15 },
   { tag: "finance", count: 7 },
+  { tag: "selfcare", count: 12 },
 ]
 
 const moodDistribution = [
