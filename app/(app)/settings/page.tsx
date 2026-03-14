@@ -58,10 +58,10 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 px-4 py-4">
+    <div className="flex flex-col gap-8 px-4 py-6">
       {/* Profile section */}
-      <Card className="border-border/50">
-        <CardContent className="flex items-center gap-4 p-4">
+      <Card className="border-border/50 rounded-none">
+        <CardContent className="flex items-center gap-4 p-5">
           <Avatar className="h-16 w-16 ring-2 ring-primary/20">
             <AvatarImage src="" alt="User" />
             <AvatarFallback className="bg-primary/10 text-xl text-primary">
@@ -79,20 +79,20 @@ export default function SettingsPage() {
       </Card>
 
       {/* Privacy badges */}
-      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-        <div className="flex items-center gap-2 rounded-full bg-secondary/10 px-3 py-1.5">
+      <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+        <div className="flex items-center gap-2 rounded-none bg-secondary/10 px-4 py-2">
           <Lock className="h-3.5 w-3.5 text-secondary" />
           <span className="whitespace-nowrap text-xs font-medium text-secondary">
             Encrypted
           </span>
         </div>
-        <div className="flex items-center gap-2 rounded-full bg-secondary/10 px-3 py-1.5">
+        <div className="flex items-center gap-2 rounded-none bg-secondary/10 px-4 py-2">
           <Database className="h-3.5 w-3.5 text-secondary" />
           <span className="whitespace-nowrap text-xs font-medium text-secondary">
             Local-First
           </span>
         </div>
-        <div className="flex items-center gap-2 rounded-full bg-secondary/10 px-3 py-1.5">
+        <div className="flex items-center gap-2 rounded-none bg-secondary/10 px-4 py-2">
           <Eye className="h-3.5 w-3.5 text-secondary" />
           <span className="whitespace-nowrap text-xs font-medium text-secondary">
             No Sharing
@@ -101,9 +101,9 @@ export default function SettingsPage() {
       </div>
 
       {/* Tracking settings */}
-      <div className="space-y-3">
-        <p className="text-sm font-medium text-muted-foreground">Tracking</p>
-        <Card className="border-border/50">
+      <div className="space-y-4">
+        <p className="text-sm font-medium text-muted-foreground px-1">Tracking</p>
+        <Card className="border-border/50 rounded-none">
           <CardContent className="divide-y divide-border/50 p-0">
             <SettingRow
               icon={<Activity className="h-5 w-5" />}
@@ -145,9 +145,9 @@ export default function SettingsPage() {
       </div>
 
       {/* Preferences */}
-      <div className="space-y-3">
-        <p className="text-sm font-medium text-muted-foreground">Preferences</p>
-        <Card className="border-border/50">
+      <div className="space-y-4">
+        <p className="text-sm font-medium text-muted-foreground px-1">Preferences</p>
+        <Card className="border-border/50 rounded-none">
           <CardContent className="divide-y divide-border/50 p-0">
             <SettingRow
               icon={<Bell className="h-5 w-5" />}
@@ -174,12 +174,12 @@ export default function SettingsPage() {
       </div>
 
       {/* Language */}
-      <div className="space-y-3">
-        <p className="text-sm font-medium text-primary">Language / भाषा</p>
-        <Card className="border-border/50">
-          <CardContent className="p-4">
+      <div className="space-y-4">
+        <p className="text-sm font-medium text-primary px-1">Language / भाषा</p>
+        <Card className="border-border/50 rounded-none">
+          <CardContent className="p-5">
             <div className="flex items-center gap-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+              <div className="flex h-10 w-10 items-center justify-center rounded-none bg-primary/10">
                 <Languages className="h-5 w-5 text-primary" />
               </div>
               <div className="flex-1">
@@ -200,11 +200,11 @@ export default function SettingsPage() {
       </div>
 
       {/* About */}
-      <div className="space-y-3">
-        <p className="text-sm font-medium text-primary">About</p>
-        <Card className="border-amber-500/30 bg-amber-950/20 overflow-hidden">
+      <div className="space-y-4">
+        <p className="text-sm font-medium text-primary px-1">About</p>
+        <Card className="border-amber-500/30 bg-amber-950/20 overflow-hidden rounded-none">
           <button 
-            className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-amber-950/30"
+            className="flex w-full items-center gap-4 p-5 text-left transition-colors hover:bg-amber-950/30"
             onClick={() => setAboutExpanded(!aboutExpanded)}
           >
             <Info className="h-5 w-5 flex-shrink-0 text-amber-500" />
@@ -219,7 +219,7 @@ export default function SettingsPage() {
             />
           </button>
           {aboutExpanded && (
-            <div className="border-t border-amber-500/20 px-4 pb-4 pt-3 space-y-4">
+            <div className="border-t border-amber-500/20 px-5 pb-5 pt-4 space-y-5">
               <div className="space-y-2">
                 <p className="text-xs font-medium text-amber-500 uppercase tracking-wide">
                   {language === "en" ? "Disclaimer" : "अस्वीकरण"}
@@ -254,9 +254,9 @@ export default function SettingsPage() {
       </div>
 
       {/* Data & Account */}
-      <div className="space-y-3">
-        <p className="text-sm font-medium text-muted-foreground">Data & Account</p>
-        <Card className="border-border/50">
+      <div className="space-y-4">
+        <p className="text-sm font-medium text-muted-foreground px-1">Data & Account</p>
+        <Card className="border-border/50 rounded-none">
           <CardContent className="divide-y divide-border/50 p-0">
             <LinkRow
               icon={<Download className="h-5 w-5" />}
@@ -281,13 +281,13 @@ export default function SettingsPage() {
       </div>
 
       {/* Crisis Resources */}
-      <div className="space-y-3">
-        <p className="text-sm font-medium text-destructive">
+      <div className="space-y-4">
+        <p className="text-sm font-medium text-destructive px-1">
           {language === "en" ? "Crisis Resources" : "संकट संसाधन"}
         </p>
-        <Card className="border-destructive/30 bg-destructive/5 overflow-hidden">
+        <Card className="border-destructive/30 bg-destructive/5 overflow-hidden rounded-none">
           <button 
-            className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-destructive/10"
+            className="flex w-full items-center gap-4 p-5 text-left transition-colors hover:bg-destructive/10"
             onClick={() => setCrisisExpanded(!crisisExpanded)}
           >
             <Phone className="h-5 w-5 flex-shrink-0 text-destructive" />
@@ -302,7 +302,7 @@ export default function SettingsPage() {
             />
           </button>
           {crisisExpanded && (
-            <div className="border-t border-destructive/20 px-4 pb-4 pt-3 space-y-4">
+            <div className="border-t border-destructive/20 px-5 pb-5 pt-4 space-y-5">
               <p className="text-sm text-muted-foreground">
                 {language === "en" 
                   ? "If you are in immediate danger or thinking about harming yourself, please reach out for help now."
@@ -310,11 +310,11 @@ export default function SettingsPage() {
                 }
               </p>
               
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {/* iCall India */}
                 <a 
                   href="tel:9152987821" 
-                  className="flex items-center gap-3 p-3 rounded-lg bg-background/50 hover:bg-background transition-colors"
+                  className="flex items-center gap-4 p-4 rounded-none bg-background/50 hover:bg-background transition-colors"
                 >
                   <Phone className="h-4 w-4 text-destructive" />
                   <span className="text-base" suppressHydrationWarning>🇮🇳</span>
@@ -327,7 +327,7 @@ export default function SettingsPage() {
                 {/* Vandrevala Foundation */}
                 <a 
                   href="tel:1860-2662-345" 
-                  className="flex items-center gap-3 p-3 rounded-lg bg-background/50 hover:bg-background transition-colors"
+                  className="flex items-center gap-4 p-4 rounded-none bg-background/50 hover:bg-background transition-colors"
                 >
                   <Phone className="h-4 w-4 text-destructive" />
                   <span className="text-base" suppressHydrationWarning>🇮🇳</span>
@@ -338,7 +338,7 @@ export default function SettingsPage() {
                 </a>
                 
                 {/* Crisis Text Line */}
-                <div className="flex items-center gap-3 p-3 rounded-lg bg-background/50">
+                <div className="flex items-center gap-4 p-4 rounded-none bg-background/50">
                   <Phone className="h-4 w-4 text-destructive" />
                   <Globe className="h-4 w-4 text-green-500" />
                   <div className="flex-1">
@@ -355,16 +355,16 @@ export default function SettingsPage() {
       </div>
 
       {/* Danger zone */}
-      <div className="space-y-3">
-        <p className="text-sm font-medium text-destructive">
+      <div className="space-y-4">
+        <p className="text-sm font-medium text-destructive px-1">
           {language === "en" ? "Danger Zone" : "खतरनाक क्षेत्र"}
         </p>
-        <Card className="border-destructive/20">
+        <Card className="border-destructive/20 rounded-none">
           <CardContent className="divide-y divide-border/50 p-0">
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <button className="flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-destructive/5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/10">
+                <button className="flex w-full items-center gap-4 p-5 text-left transition-colors hover:bg-destructive/5">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-none bg-destructive/10">
                     <Trash2 className="h-5 w-5 text-destructive" />
                   </div>
                   <div className="flex-1">
@@ -399,14 +399,14 @@ export default function SettingsPage() {
       {/* Logout button */}
       <Button
         variant="outline"
-        className="h-12 w-full gap-2 rounded-full border-border/50"
+        className="h-14 w-full gap-3 rounded-none border-border/50 mt-2"
       >
         <LogOut className="h-5 w-5" />
         Sign Out
       </Button>
 
       {/* Version */}
-      <p className="text-center text-xs text-muted-foreground">
+      <p className="text-center text-xs text-muted-foreground py-4">
         The Silent Spiral v1.0.0
       </p>
     </div>
@@ -435,13 +435,13 @@ function SettingRow({
   return (
     <div
       className={cn(
-        "flex items-center gap-4 p-4",
-        indent && "ml-4 border-l-2 border-border/50 pl-4"
+        "flex items-center gap-4 p-5",
+        indent && "ml-4 border-l-2 border-border/50 pl-5"
       )}
     >
       <div
         className={cn(
-          "flex h-10 w-10 items-center justify-center rounded-full",
+          "flex h-10 w-10 items-center justify-center rounded-none",
           iconBg
         )}
       >
@@ -468,10 +468,10 @@ function LinkRow({
   title: string
 }) {
   return (
-    <button className="flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-muted/50">
+    <button className="flex w-full items-center gap-4 p-5 text-left transition-colors hover:bg-muted/50">
       <div
         className={cn(
-          "flex h-10 w-10 items-center justify-center rounded-full",
+          "flex h-10 w-10 items-center justify-center rounded-none",
           iconBg
         )}
       >
