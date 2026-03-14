@@ -287,20 +287,29 @@ export default function InsightsPage() {
             </CardContent>
           </Card>
 
-          {/* Journal Mood Detection Chart */}
+          {/* Mood Trend Chart */}
           <Card className="border-border/50">
             <CardContent className="p-4">
-              <div className="mb-4 flex items-center gap-2">
-                <Brain className="h-4 w-4 text-primary" />
-                <p className="font-semibold text-foreground">Journal Mood Detection</p>
-                <span className="ml-auto rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">7 Days</span>
+              <div className="mb-4 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Brain className="h-4 w-4 text-primary" />
+                  <p className="font-semibold text-foreground">Mood Trend</p>
+                </div>
+                <span className="rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">7 Days</span>
               </div>
-              <div className="h-32">
+              <div className="h-36">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={journalMoodData}>
-                    <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                  <LineChart data={journalMoodData} margin={{ left: 10, right: 10 }}>
+                    <XAxis 
+                      dataKey="day" 
+                      axisLine={false} 
+                      tickLine={false} 
+                      tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+                      interval={0}
+                      padding={{ left: 10, right: 10 }}
+                    />
                     <YAxis hide domain={[0, 10]} />
-                    <Line type="monotone" dataKey="mood" stroke="var(--primary)" strokeWidth={3} dot={{ r: 4, fill: "var(--primary)" }} />
+                    <Line type="monotone" dataKey="mood" stroke="var(--primary)" strokeWidth={2.5} dot={{ r: 4, fill: "var(--primary)", strokeWidth: 0 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
