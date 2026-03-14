@@ -15,7 +15,7 @@ import {
   Cell,
 } from "recharts"
 import { cn } from "@/lib/utils"
-import { TrendingUp, Moon, Footprints, Brain, Smartphone, ChevronLeft, ChevronRight, Calendar } from "lucide-react"
+import { TrendingUp, TrendingDown, Moon, Footprints, Brain, Smartphone, ChevronLeft, ChevronRight, Calendar, Download, Lightbulb } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 const topTagsData = [
@@ -103,11 +103,44 @@ const weeklyReportsData = [
   { weekIndex: 7, label: "Week 8", dateRange: "Jan 18-24", avgMood: 7.0, entries: 6, bestDay: "Fri", summary: "An excellent week! Friday was particularly memorable for you." },
 ]
 
+// Trend-based insights from historical data
+const trendInsights = [
+  {
+    id: 1,
+    trend: "up",
+    title: "Mood Improvement",
+    description: "Your average mood has improved by 15% over the past 8 weeks. You show consistent growth in emotional wellbeing.",
+    color: "primary",
+  },
+  {
+    id: 2,
+    trend: "up",
+    title: "Sleep & Mood Correlation",
+    description: "On days with 7+ hours of sleep, your mood scores are 20% higher. Prioritizing rest is benefiting your mental health.",
+    color: "secondary",
+  },
+  {
+    id: 3,
+    trend: "neutral",
+    title: "Weekend Pattern",
+    description: "Saturdays and Sundays account for 60% of your best mood days. Consider bringing weekend habits into your weekdays.",
+    color: "accent",
+  },
+  {
+    id: 4,
+    trend: "down",
+    title: "Mid-week Dip",
+    description: "Wednesdays show a consistent 12% lower mood than other days. Consider adding self-care activities mid-week.",
+    color: "orange",
+  },
+]
+
 const tabs = ["Overview", "Patterns", "Reports"]
 
 export default function InsightsPage() {
   const [activeTab, setActiveTab] = useState("Overview")
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(0)
+  const [isDownloading, setIsDownloading] = useState(false)
   const todayMood = "Good"
 
   const canGoNext = selectedWeekIndex > 0
@@ -115,8 +148,127 @@ export default function InsightsPage() {
   const selectedWeek = weeklyReportsData[selectedWeekIndex]
   const comparisonWeek = weeklyReportsData[selectedWeekIndex + 1]
 
+  const handleDownloadPDF = async () => {
+    setIsDownloading(true)
+    
+    // Dynamic import jspdf
+    const { jsPDF } = await import("jspdf")
+    const doc = new jsPDF()
+    
+    const pageWidth = doc.internal.pageSize.getWidth()
+    let yPos = 20
+    
+    // Header
+    doc.setFontSize(24)
+    doc.setFont("helvetica", "bold")
+    doc.text("Mental Wellness Insights Report", pageWidth / 2, yPos, { align: "center" })
+    yPos += 10
+    
+    doc.setFontSize(10)
+    doc.setFont("helvetica", "normal")
+    doc.setTextColor(100)
+    doc.text(`Generated on ${new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}`, pageWidth / 2, yPos, { align: "center" })
+    yPos += 15
+    
+    // Divider line
+    doc.setDrawColor(200)
+    doc.line(20, yPos, pageWidth - 20, yPos)
+    yPos += 15
+    
+    // Overview Section
+    doc.setTextColor(0)
+    doc.setFontSize(16)
+    doc.setFont("helvetica", "bold")
+    doc.text("Overview", 20, yPos)
+    yPos += 10
+    
+    doc.setFontSize(11)
+    doc.setFont("helvetica", "normal")
+    doc.text(`Today's Mood: ${todayMood}`, 20, yPos)
+    yPos += 8
+    
+    doc.text("Most Used Tags:", 20, yPos)
+    yPos += 6
+    topTagsData.forEach((tag) => {
+      doc.text(`  #${tag.tag}: ${tag.count} entries`, 25, yPos)
+      yPos += 5
+    })
+    yPos += 10
+    
+    // Weekly Summary Section
+    doc.setFontSize(16)
+    doc.setFont("helvetica", "bold")
+    doc.text("Weekly Summary", 20, yPos)
+    yPos += 10
+    
+    doc.setFontSize(11)
+    doc.setFont("helvetica", "normal")
+    weeklyReportsData.slice(0, 4).forEach((week) => {
+      doc.setFont("helvetica", "bold")
+      doc.text(`${week.label} (${week.dateRange})`, 20, yPos)
+      yPos += 6
+      doc.setFont("helvetica", "normal")
+      doc.text(`Avg Mood: ${week.avgMood}  |  Entries: ${week.entries}  |  Best Day: ${week.bestDay}`, 25, yPos)
+      yPos += 5
+      
+      // Wrap summary text
+      const summaryLines = doc.splitTextToSize(week.summary, pageWidth - 50)
+      summaryLines.forEach((line: string) => {
+        doc.text(line, 25, yPos)
+        yPos += 5
+      })
+      yPos += 8
+    })
+    
+    // Key Insights Section
+    yPos += 5
+    doc.setFontSize(16)
+    doc.setFont("helvetica", "bold")
+    doc.text("Key Insights & Trends", 20, yPos)
+    yPos += 10
+    
+    doc.setFontSize(11)
+    trendInsights.forEach((insight, index) => {
+      doc.setFont("helvetica", "bold")
+      doc.text(`${index + 1}. ${insight.title}`, 20, yPos)
+      yPos += 6
+      doc.setFont("helvetica", "normal")
+      const insightLines = doc.splitTextToSize(insight.description, pageWidth - 50)
+      insightLines.forEach((line: string) => {
+        doc.text(line, 25, yPos)
+        yPos += 5
+      })
+      yPos += 6
+    })
+    
+    // Footer
+    yPos = doc.internal.pageSize.getHeight() - 20
+    doc.setFontSize(9)
+    doc.setTextColor(150)
+    doc.text("This report is generated from your personal wellness data. Keep journaling for more accurate insights.", pageWidth / 2, yPos, { align: "center" })
+    
+    // Save
+    doc.save("wellness-insights-report.pdf")
+    setIsDownloading(false)
+  }
+
   return (
     <div className="flex flex-col gap-6 px-4 py-4">
+      {/* Header with Download */}
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-semibold text-foreground">Insights</h1>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleDownloadPDF}
+          disabled={isDownloading}
+          className="gap-2"
+        >
+          <Download className="h-4 w-4" />
+          {isDownloading ? "Generating..." : "Download PDF"}
+        </Button>
+      </div>
+
       {/* Segmented tabs */}
       <div className="flex gap-1 rounded-full bg-muted p-1">
         {tabs.map((tab) => (
@@ -452,26 +604,36 @@ export default function InsightsPage() {
             </Card>
           )}
 
-          {/* Insight cards */}
+          {/* Trend-based Insights */}
           <div className="space-y-3">
-            <p className="font-semibold text-foreground">Insights</p>
-            <Card className="border-l-4 border-l-primary border-border/50">
-              <CardContent className="p-4">
-                <p className="text-sm text-foreground">
-                  Your mood tends to be <span className="font-semibold text-primary">15% higher</span>{" "}
-                  on days when you get 7+ hours of sleep.
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="border-l-4 border-l-secondary border-border/50">
-              <CardContent className="p-4">
-                <p className="text-sm text-foreground">
-                  Morning journaling correlates with{" "}
-                  <span className="font-semibold text-secondary">more positive</span> daily
-                  reflections.
-                </p>
-              </CardContent>
-            </Card>
+            <div className="flex items-center gap-2">
+              <Lightbulb className="h-4 w-4 text-primary" />
+              <p className="font-semibold text-foreground">Trend Insights</p>
+            </div>
+            {trendInsights.map((insight) => (
+              <Card 
+                key={insight.id} 
+                className={cn(
+                  "border-l-4 border-border/50",
+                  insight.color === "primary" && "border-l-primary",
+                  insight.color === "secondary" && "border-l-secondary",
+                  insight.color === "accent" && "border-l-accent",
+                  insight.color === "orange" && "border-l-orange-500"
+                )}
+              >
+                <CardContent className="p-4">
+                  <div className="mb-2 flex items-center gap-2">
+                    {insight.trend === "up" && <TrendingUp className="h-4 w-4 text-green-500" />}
+                    {insight.trend === "down" && <TrendingDown className="h-4 w-4 text-orange-500" />}
+                    {insight.trend === "neutral" && <div className="h-4 w-4 rounded-full bg-muted-foreground/50" />}
+                    <p className="text-sm font-medium text-foreground">{insight.title}</p>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {insight.description}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </>
       )}
