@@ -7,8 +7,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
 import { Slider } from "@/components/ui/slider"
 import { Input } from "@/components/ui/input"
-import { Mic, MicOff, Wand2, Save, ChevronRight, Plus, X, Hash } from "lucide-react"
+import { Mic, MicOff, Wand2, Save, ChevronRight, Plus, X, Hash, Wind } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { BreathingExercise } from "@/components/journal/breathing-exercise"
 
 const emotionChips = [
   { label: "melancholy", category: "low" },
@@ -69,6 +70,7 @@ export default function JournalPage() {
   const [customHashtags, setCustomHashtags] = useState<string[]>([])
   const [newHashtag, setNewHashtag] = useState("")
   const [showHashtagInput, setShowHashtagInput] = useState(false)
+  const [showBreathingExercise, setShowBreathingExercise] = useState(false)
 
   const currentMood = getMoodFromValue(moodValue)
 
@@ -104,6 +106,11 @@ export default function JournalPage() {
   }
 
   const allHashtags = [...predefinedHashtags, ...customHashtags]
+
+  // Show breathing exercise overlay
+  if (showBreathingExercise) {
+    return <BreathingExercise onDone={() => setShowBreathingExercise(false)} />
+  }
 
   if (step === "mood") {
     return (
@@ -164,14 +171,26 @@ export default function JournalPage() {
 
   return (
     <div className="flex min-h-[calc(100vh-8rem)] flex-col px-4 py-4">
-      {/* Selected mood indicator */}
-      <button
-        onClick={() => setStep("mood")}
-        className="mb-4 flex items-center gap-3 self-start rounded-full bg-primary/10 px-4 py-2"
-      >
-        <span className="text-2xl">{currentMood.emoji}</span>
-        <span className="text-sm font-medium text-primary">{currentMood.label}</span>
-      </button>
+      {/* Top bar with mood indicator and panic button */}
+      <div className="mb-4 flex items-center justify-between">
+        {/* Selected mood indicator */}
+        <button
+          onClick={() => setStep("mood")}
+          className="flex items-center gap-3 rounded-full bg-primary/10 px-4 py-2"
+        >
+          <span className="text-2xl">{currentMood.emoji}</span>
+          <span className="text-sm font-medium text-primary">{currentMood.label}</span>
+        </button>
+
+        {/* Feeling panicked button */}
+        <button
+          onClick={() => setShowBreathingExercise(true)}
+          className="flex items-center gap-2 rounded-full bg-secondary/15 px-3 py-2 text-secondary transition-colors hover:bg-secondary/25"
+        >
+          <Wind className="h-4 w-4" />
+          <span className="text-xs font-medium">Feeling Panicked?</span>
+        </button>
+      </div>
 
       {/* Emotion chips */}
       <div className="mb-4">
